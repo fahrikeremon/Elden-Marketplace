@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="color-scheme" content="light"/>
+<title>Elden — Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ────────────────────────────────────────────
+   DESIGN TOKENS
+──────────────────────────────────────────── */
+:root{
+  color-scheme: light;
+  --cream:#f5f0e8; --parchment:#ede5d0; --sand:#d9cdb5; --tan:#c4b49a;
+  --walnut:#8b6f47; --chestnut:#6b4c2a; --espresso:#3d2b1a; --bark:#4a3728;
+  --moss:#7a8a6a; --rust:#a0522d; --gold:#c9a84c; --gold-l:#e8d08a;
+  --text-dk:#2c1f12; --text-md:#5a4233; --text-lt:#9a8070;
+  --red:#c0392b;
+  --tb-h:56px; --sb-w:270px; --fw:240px;
+  --ease:cubic-bezier(.4,0,.2,1); --d:.34s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--text-dk);font-family:'Instrument Sans',sans-serif;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;touch-action:none;z-index:0;opacity:.45;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.04'/%3E%3C/svg%3E")}
+button{cursor:pointer;font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--tan);border-radius:10px}
+
+/* ────────────────────────────────────────────
+   OVERLAY
+──────────────────────────────────────────── */
+#overlay{position:fixed;inset:0;background:rgba(20,10,4,.45);backdrop-filter:blur(3px);
+  z-index:600;opacity:0;pointer-events:none;transition:opacity var(--d) var(--ease)}
+#overlay.on{opacity:1;pointer-events:all}
+
+/* ────────────────────────────────────────────
+   SIDEBAR
+──────────────────────────────────────────── */
+#sidebar{position:fixed;top:0;left:0;width:var(--sb-w);height:100vh;background:var(--espresso);
+  z-index:700;display:flex;flex-direction:column;
+  transform:translateX(-105%);transition:transform var(--d) var(--ease);
+  box-shadow:14px 0 52px rgba(0,0,0,.36);border-right:1px solid rgba(201,168,76,.1)}
+#sidebar.open{transform:translateX(0)}
+.sb-brand{padding:1.5rem 1.5rem 1.25rem;border-bottom:1px solid rgba(201,168,76,.1);flex-shrink:0}
+.sb-name{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:700;color:var(--gold-l);letter-spacing:.1em}
+.sb-sub{font-family:'Cormorant Garamond',serif;font-size:.62rem;color:var(--tan);letter-spacing:.28em;text-transform:uppercase;margin-top:2px}
+.sb-scroll{flex:1;overflow-y:auto;padding:.5rem .55rem}
+.sb-sec{font-family:'Instrument Sans',sans-serif;font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(154,128,112,.38);padding:.65rem 1rem .2rem}
+.sb-hr{height:1px;background:rgba(201,168,76,.08);margin:.28rem .55rem}
+.sb-link{display:flex;align-items:center;gap:.68rem;padding:.7rem .9rem;border-radius:6px;
+  color:var(--sand);border:none;background:none;width:100%;text-align:left;
+  font-family:'Cormorant Garamond',serif;font-size:1.03rem;font-weight:500;letter-spacing:.03em;
+  transition:background .16s,color .16s,padding-left .16s;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sb-link .ic{font-size:.92rem;width:1.2rem;text-align:center;opacity:.6;flex-shrink:0;transition:opacity .16s}
+.sb-link .sl{font-family:'Instrument Sans',sans-serif;font-size:.57rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--text-lt);display:block;margin-top:1px;transition:color .16s}
+.sb-link:hover,.sb-link.act{background:rgba(201,168,76,.1);color:var(--gold-l);padding-left:1.2rem}
+.sb-link:hover .ic,.sb-link.act .ic{opacity:1}
+.sb-link:hover .sl,.sb-link.act .sl{color:var(--gold)}
+/* fav list */
+.sb-fl{display:flex;flex-direction:column;gap:.25rem;padding:.05rem .15rem .35rem;max-height:220px;overflow-y:auto}
+.sb-fi{display:flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border-radius:5px;
+  background:rgba(245,240,232,.04);border:1px solid rgba(201,168,76,.07);cursor:pointer;transition:background .14s}
+.sb-fi:hover{background:rgba(245,240,232,.09)}
+.sb-fi-ic{font-size:1.15rem;flex-shrink:0}
+.sb-fi-t{font-family:'Cormorant Garamond',serif;font-size:.83rem;color:var(--parchment);line-height:1.2;font-weight:500}
+.sb-fi-p{font-family:'Instrument Sans',sans-serif;font-size:.6rem;color:var(--gold);margin-top:1px}
+.sb-fe{padding:.45rem 1rem;font-family:'Cormorant Garamond',serif;font-size:.83rem;color:rgba(154,128,112,.38);font-style:italic}
+/* sidebar footer — profile link */
+.sb-foot{flex-shrink:0;border-top:1px solid rgba(201,168,76,.1);padding:.6rem .55rem}
+.sb-foot-copy{padding:.5rem 1rem;font-family:'Cormorant Garamond',serif;font-size:.66rem;color:rgba(154,128,112,.3);letter-spacing:.1em}
+/* İlan Ver CTA button in sidebar */
+.sb-ilan{background:rgba(107,76,42,.55) !important;border:1px solid rgba(201,168,76,.35);
+  color:var(--gold-l) !important;border-radius:7px;margin-bottom:.35rem}
+.sb-ilan .ic{color:var(--gold-l);opacity:1 !important}
+.sb-ilan .sl{color:var(--gold) !important}
+.sb-ilan:hover{background:var(--chestnut) !important;padding-left:1.2rem;
+  border-color:rgba(201,168,76,.55);box-shadow:0 2px 12px rgba(0,0,0,.25)}
+
+/* ────────────────────────────────────────────
+   TOPBAR
+──────────────────────────────────────────── */
+#topbar{position:fixed;top:0;left:0;right:0;height:var(--tb-h);
+  background:rgba(245,240,232,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--sand);display:flex;align-items:center;
+  justify-content:space-between;padding:0 1.1rem;z-index:650;
+  box-shadow:0 1px 12px rgba(61,43,26,.07)}
+#menu-btn{width:42px;height:42px;background:var(--espresso);border:none;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--gold-l);
+  transition:background .16s,transform .12s;box-shadow:0 2px 8px rgba(61,43,26,.2);flex-shrink:0;
+  position:relative;z-index:400;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#menu-btn:hover{background:var(--bark);transform:scale(1.05)}
+.tb-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--espresso);
+  letter-spacing:.1em;position:absolute;left:50%;transform:translateX(-50%)}
+.tb-right{display:flex;align-items:center;gap:.42rem}
+.tb-btn{height:31px;padding:0 .85rem;border-radius:4px;font-size:.72rem;letter-spacing:.05em;
+  transition:all .16s;border:1.5px solid var(--walnut)}
+.tb-btn.ghost{background:transparent;color:var(--chestnut)}
+.tb-btn.ghost:hover{background:var(--parchment)}
+.tb-btn.solid{background:var(--chestnut);color:var(--cream);border-color:var(--chestnut)}
+.tb-btn.solid:hover{background:var(--espresso)}
+@media(max-width:460px){.tb-right{display:none}}
+
+/* ────────────────────────────────────────────
+   VIEWS
+──────────────────────────────────────────── */
+#app{margin-top:var(--tb-h);min-height:calc(100vh - var(--tb-h))}
+.view{display:none}
+.view.act{display:block;animation:vIn .3s var(--ease) both}
+@keyframes vIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ────────────────────────────────────────────
+   HOME — 3-column feed
+──────────────────────────────────────────── */
+#view-home{display:none}
+#view-home.act{display:grid;grid-template-columns:repeat(3,1fr);min-height:calc(100vh - var(--tb-h))}
+.hcol{border-right:1px solid var(--sand);display:flex;flex-direction:column}
+.hcol:last-child{border-right:none}
+.hcol-head{position:sticky;top:var(--tb-h);background:var(--parchment);
+  border-bottom:2px solid var(--tan);padding:.85rem 1.1rem .7rem;z-index:50;
+  display:flex;align-items:flex-end;justify-content:space-between}
+.hcol:nth-child(1) .hcol-head{border-bottom-color:var(--rust)}
+.hcol:nth-child(2) .hcol-head{border-bottom-color:var(--walnut)}
+.hcol:nth-child(3) .hcol-head{border-bottom-color:var(--moss)}
+.hcol-lbl{font-family:'Cormorant Garamond',serif;font-size:.59rem;letter-spacing:.28em;text-transform:uppercase;color:var(--walnut);margin-bottom:.1rem}
+.hcol-ttl{font-family:'Playfair Display',serif;font-size:1.12rem;font-weight:700;color:var(--espresso)}
+.hcol-meta{display:flex;flex-direction:column;align-items:flex-end;gap:.26rem}
+.sort-pill{display:inline-flex;align-items:center;gap:.26rem;padding:.16rem .52rem;
+  background:var(--walnut);color:var(--cream);border-radius:20px;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase}
+.sort-pill .dot{width:4px;height:4px;background:var(--gold-l);border-radius:50%}
+.hcol-cnt{font-family:'Cormorant Garamond',serif;font-size:.7rem;color:var(--text-lt)}
+.hcol-feed{padding:.85rem .7rem;display:flex;flex-direction:column;gap:.8rem}
+@media(max-width:860px){#view-home.act{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#view-home.act{grid-template-columns:1fr}
+  .hcol{border-right:none;border-bottom:1px solid var(--sand)}.hcol:last-child{border-bottom:none}}
+/* Ensure home cards are never invisible on mobile */
+@media(max-width:520px){.hcol-feed{padding:.6rem .5rem}.card-thumb{font-size:2rem}}
+
+/* ────────────────────────────────────────────
+   CARDS (shared)
+──────────────────────────────────────────── */
+.card{background:var(--cream);border-radius:5px;border:1px solid var(--sand);overflow:hidden;
+  cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;
+  box-shadow:0 1px 4px rgba(61,43,26,.05);animation:cIn .4s var(--ease) both;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@keyframes cIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(61,43,26,.12);border-color:var(--tan)}
+.card-thumb{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;background:linear-gradient(135deg,var(--parchment),var(--sand));position:relative;overflow:hidden}
+.card-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 55%,rgba(61,43,26,.09) 100%)}
+.card-badge{position:absolute;top:.5rem;right:.5rem;background:rgba(245,240,232,.92);
+  border:1px solid var(--sand);border-radius:3px;padding:.14rem .4rem;font-size:.64rem;
+  color:var(--chestnut);letter-spacing:.04em;backdrop-filter:blur(4px);z-index:2}
+.card-body{padding:.65rem .82rem .78rem}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:.93rem;font-weight:500;color:var(--espresso);
+  margin-bottom:.16rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-sub{font-size:.63rem;color:var(--text-lt);letter-spacing:.04em;margin-bottom:.5rem}
+.card-foot{display:flex;align-items:center;justify-content:space-between}
+.card-price{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--chestnut)}
+.hrt{background:none;border:none;padding:0;display:flex;align-items:center;gap:.26rem;
+  font-size:.66rem;color:var(--text-lt);cursor:pointer;transition:color .16s}
+.hrt .h{font-size:.86rem;display:inline-block;transition:transform .16s,color .16s}
+.hrt.on .h{color:var(--red)}
+.hrt.on{color:var(--rust)}
+.hrt:hover .h{transform:scale(1.2)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.6)}70%{transform:scale(.88)}100%{transform:scale(1.15)}}
+.hrt.pop .h{animation:pop .32s var(--ease) both}
+
+/* ────────────────────────────────────────────
+   LISTINGS
+──────────────────────────────────────────── */
+#view-listings{display:none}
+#view-listings.act{display:block;min-height:calc(100vh - var(--tb-h))}
+/* filter bar (mobile) */
+#fbar{display:none !important}
+
+#fbar-btn{display:flex;align-items:center;gap:.4rem;background:var(--espresso);color:var(--cream);
+  border:none;border-radius:5px;padding:.4rem .8rem;font-size:.74rem;letter-spacing:.05em}
+#fbar-active{font-size:.68rem;color:var(--walnut);font-family:'Cormorant Garamond',serif;font-style:italic}
+/* filter sidebar */
+#fsb{width:var(--fw);flex-shrink:0;background:var(--parchment);border-right:1px solid var(--sand);
+  padding:1.25rem 1.05rem;position:sticky;top:var(--tb-h);height:calc(100vh - var(--tb-h));
+  overflow-y:auto;transition:transform var(--d) var(--ease);align-self:flex-start}
+.fsb-ttl{font-family:'Playfair Display',serif;font-size:1.08rem;color:var(--espresso);
+  margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--sand)}
+.fg{margin-bottom:1.2rem}
+.fg-lbl{font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--walnut);margin-bottom:.55rem;display:block}
+.fopts{display:flex;flex-direction:column;gap:.28rem}
+.fopt{display:flex;align-items:center;gap:.48rem;cursor:pointer;padding:.26rem .32rem;border-radius:4px;transition:background .12s}
+.fopt:hover{background:rgba(139,111,71,.08)}
+.fopt input{accent-color:var(--walnut);width:13px;height:13px;cursor:pointer;flex-shrink:0}
+.fopt-lbl{font-family:'Cormorant Garamond',serif;font-size:.91rem;color:var(--text-md)}
+.fopt-n{margin-left:auto;font-size:.6rem;color:var(--text-lt);font-family:'Instrument Sans',sans-serif}
+.price-row{display:flex;gap:.38rem;align-items:center}
+.price-row input{width:100%;border:1px solid var(--sand);background:var(--cream);border-radius:4px;
+  padding:.4rem .52rem;font-family:'Instrument Sans',sans-serif;font-size:.74rem;color:var(--text-dk);outline:none;transition:border-color .16s}
+.price-row input:focus{border-color:var(--walnut)}
+.price-row span{color:var(--text-lt);font-size:.76rem;flex-shrink:0}
+.f-reset{width:100%;padding:.5rem;border:1.5px solid var(--walnut);background:transparent;
+  color:var(--chestnut);border-radius:4px;font-size:.74rem;letter-spacing:.06em;transition:all .16s;margin-top:.4rem}
+.f-reset:hover{background:var(--walnut);color:var(--cream)}
+/* listings grid */
+#lgw{flex:1;padding:1.25rem;min-width:0}
+.lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.lh-l h2{font-family:'Playfair Display',serif;font-size:1.22rem;color:var(--espresso)}
+.lh-l p{font-family:'Cormorant Garamond',serif;font-size:.78rem;color:var(--text-lt);margin-top:.1rem}
+.lh-sort{display:flex;align-items:center;gap:.42rem;font-size:.74rem;color:var(--text-md)}
+.lh-sort select{border:1px solid var(--sand);background:var(--parchment);color:var(--text-dk);
+  padding:.26rem .52rem;border-radius:4px;font-family:'Instrument Sans',sans-serif;font-size:.72rem;outline:none;cursor:pointer}
+#lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:.85rem}
+.no-res{grid-column:1/-1;padding:3rem;text-align:center;font-family:'Cormorant Garamond',serif;
+  font-size:1.04rem;color:var(--text-lt);font-style:italic}
+@media(max-width:820px){
+  #listings-inner{flex-direction:column}
+  #fsb{position:fixed;top:var(--tb-h);left:0;z-index:500;height:calc(100vh - var(--tb-h));transform:translateX(-105%);align-self:auto}
+  #fsb.mob{transform:translateX(0)}}
+@media(max-width:480px){#lgrid{grid-template-columns:repeat(2,1fr);gap:.6rem}}
+
+/* ────────────────────────────────────────────
+   LISTINGS PRE-FILTER SCREEN
+──────────────────────────────────────────── */
+#listings-prefilt{padding:2rem 1.5rem 1.5rem;max-width:580px;margin:0 auto;display:none}
+#listings-prefilt.on{display:block}
+#listings-prefilt h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--espresso);margin-bottom:.3rem}
+#listings-prefilt .lp-sub{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--text-lt);margin-bottom:1.6rem}
+.lp-section{margin-bottom:1.4rem}
+.lp-lbl{font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--walnut);margin-bottom:.55rem;display:block}
+.lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:.2rem}
+@media(max-width:400px){.lp-grid{grid-template-columns:1fr 1fr}}
+.lp-card{background:var(--parchment);border:2px solid var(--sand);border-radius:8px;
+  padding:.9rem .75rem;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s,opacity .18s;text-align:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;
+  opacity:.45}
+.lp-card:hover{border-color:var(--walnut);background:var(--cream);opacity:.7}
+.lp-card.sel{border-color:var(--chestnut);background:var(--chestnut);box-shadow:0 4px 16px rgba(107,76,42,.35);opacity:1}
+.lp-card.sel .lp-card-lbl{color:var(--cream)}
+.lp-card.sel .lp-card-sl{color:rgba(245,240,232,.6)}
+.lp-card-ic{font-size:1.6rem;margin-bottom:.3rem}
+.lp-card-lbl{font-family:'Cormorant Garamond',serif;font-size:.95rem;font-weight:500;color:var(--espresso);transition:color .18s}
+.lp-card-sl{font-family:'Instrument Sans',sans-serif;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-lt);margin-top:2px;transition:color .18s}
+/* city chips */
+.lp-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.lp-chip{padding:.32rem .75rem;border-radius:20px;border:1.5px solid var(--sand);background:var(--parchment);
+  font-family:'Cormorant Garamond',serif;font-size:.88rem;color:var(--text-md);cursor:pointer;
+  transition:all .15s;opacity:.45;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.lp-chip:hover{border-color:var(--walnut);opacity:.7}
+.lp-chip.sel{border-color:var(--chestnut);background:var(--chestnut);color:var(--cream);
+  box-shadow:0 3px 10px rgba(107,76,42,.3);opacity:1}
+/* cond toggles */
+.lp-cond-row{display:flex;gap:.75rem}
+.lp-cond{flex:1;padding:.55rem;border-radius:6px;border:1.5px solid var(--sand);background:var(--parchment);
+  font-family:'Cormorant Garamond',serif;font-size:.92rem;color:var(--text-md);cursor:pointer;text-align:center;
+  transition:all .15s;opacity:.45;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.lp-cond:hover{border-color:var(--walnut);opacity:.7}
+.lp-cond.sel{border-color:var(--chestnut);background:var(--chestnut);color:var(--cream);
+  box-shadow:0 3px 10px rgba(107,76,42,.3);opacity:1}
+/* price */
+.lp-price-row{display:flex;gap:.6rem;align-items:center}
+.lp-price-row input{flex:1;border:1px solid var(--sand);background:var(--parchment);color:var(--text-dk);
+  border-radius:5px;padding:.48rem .65rem;font-family:'Instrument Sans',sans-serif;font-size:.8rem;outline:none;transition:border-color .16s}
+.lp-price-row input:focus{border-color:var(--walnut);background:var(--cream)}
+.lp-price-row span{color:var(--text-lt);flex-shrink:0}
+/* actions */
+.lp-actions{display:flex;gap:.65rem;margin-top:1.6rem}
+.lp-start{flex:1;padding:.78rem;background:var(--chestnut);color:var(--cream);
+  border:none;border-radius:6px;font-family:'Instrument Sans',sans-serif;font-size:.88rem;
+  letter-spacing:.07em;transition:background .16s;cursor:pointer}
+.lp-start:hover{background:var(--espresso)}
+.lp-skip{padding:.78rem 1.2rem;border:1.5px solid var(--walnut);background:transparent;
+  color:var(--chestnut);border-radius:6px;font-size:.82rem;letter-spacing:.05em;transition:all .16s;cursor:pointer}
+.lp-skip:hover{background:var(--parchment)}
+.lp-count{font-family:'Cormorant Garamond',serif;font-size:.82rem;color:var(--text-lt);text-align:center;margin-top:.8rem;font-style:italic}
+
+/* listings results pane */
+#listings-results{display:none}
+#listings-results.on{display:flex;flex-direction:column;min-height:calc(100vh - var(--tb-h))}
+#listings-inner{display:flex;flex:1;min-width:0;overflow:hidden}
+
+/* ────────────────────────────────────────────
+──────────────────────────────────────────── */
+#ilan-modal{position:fixed;inset:0;z-index:800;display:none;align-items:center;justify-content:center;padding:1rem}
+#ilan-modal.on{display:flex}
+.ilan-box{background:var(--cream);border-radius:10px;width:100%;max-width:540px;max-height:90vh;
+  overflow-y:auto;box-shadow:0 24px 80px rgba(20,10,4,.35);border:1px solid var(--sand);
+  animation:modalIn .28s var(--ease) both}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(12px)}to{opacity:1;transform:none}}
+.ilan-head{padding:1.4rem 1.5rem 1rem;border-bottom:1px solid var(--sand);
+  display:flex;align-items:center;justify-content:space-between}
+.ilan-head h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--espresso)}
+.ilan-close{background:none;border:none;font-size:1.4rem;color:var(--text-lt);line-height:1;padding:.1rem .3rem;transition:color .14s}
+.ilan-close:hover{color:var(--espresso)}
+.ilan-body{padding:1.3rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:.95rem}
+.ilan-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:460px){.ilan-row{grid-template-columns:1fr}}
+.ilan-field{display:flex;flex-direction:column;gap:.28rem}
+.ilan-field.full{grid-column:1/-1}
+.ilan-label{font-family:'Cormorant Garamond',serif;font-size:.64rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--walnut)}
+.ilan-field input,.ilan-field select,.ilan-field textarea{
+  border:1px solid var(--sand);background:var(--parchment);color:var(--text-dk);
+  border-radius:5px;padding:.52rem .7rem;font-family:'Instrument Sans',sans-serif;
+  font-size:.82rem;outline:none;transition:border-color .16s;width:100%}
+.ilan-field input:focus,.ilan-field select:focus,.ilan-field textarea:focus{border-color:var(--walnut);background:var(--cream)}
+.ilan-field textarea{resize:vertical;min-height:80px;line-height:1.5}
+.ilan-submit{width:100%;padding:.75rem;background:var(--chestnut);color:var(--cream);
+  border:none;border-radius:6px;font-family:'Instrument Sans',sans-serif;font-size:.88rem;
+  letter-spacing:.08em;transition:background .16s;margin-top:.2rem}
+.ilan-submit:hover{background:var(--espresso)}
+.ilan-note{font-family:'Cormorant Garamond',serif;font-size:.8rem;color:var(--text-lt);text-align:center;font-style:italic}
+
+/* ────────────────────────────────────────────
+   PHOTO UPLOAD ZONE
+──────────────────────────────────────────── */
+.photo-zone{border:2px dashed var(--tan);border-radius:8px;background:var(--parchment);
+  padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:border-color .18s,background .18s;position:relative}
+.photo-zone:hover,.photo-zone.drag{border-color:var(--walnut);background:var(--cream)}
+.photo-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-zone-ic{font-size:2rem;margin-bottom:.4rem;display:block}
+.photo-zone-txt{font-family:'Cormorant Garamond',serif;font-size:.92rem;color:var(--text-md);line-height:1.4}
+.photo-zone-sub{font-family:'Instrument Sans',sans-serif;font-size:.63rem;color:var(--text-lt);letter-spacing:.06em;text-transform:uppercase;margin-top:.25rem}
+/* preview grid */
+.photo-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:.5rem;margin-top:.65rem}
+.photo-thumb{position:relative;aspect-ratio:1/1;border-radius:5px;overflow:hidden;
+  border:1px solid var(--sand);background:var(--parchment)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb-del{position:absolute;top:.2rem;right:.2rem;width:20px;height:20px;border-radius:50%;
+  background:rgba(20,10,4,.65);border:none;color:#fff;font-size:.7rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .14s;z-index:2}
+.photo-thumb-del:hover{background:var(--red)}
+.photo-thumb.cover::after{content:'Cover';position:absolute;bottom:0;left:0;right:0;
+  background:rgba(107,76,42,.75);color:var(--cream);font-family:'Instrument Sans',sans-serif;
+  font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:.18rem 0}
+.photo-count{font-family:'Cormorant Garamond',serif;font-size:.76rem;color:var(--text-lt);
+  margin-top:.35rem;text-align:right;font-style:italic}
+
+/* ────────────────────────────────────────────
+   DELETE CONFIRM MODAL
+──────────────────────────────────────────── */
+#del-modal{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:1rem}
+#del-modal.on{display:flex}
+.del-box{background:var(--cream);border-radius:10px;width:100%;max-width:400px;
+  box-shadow:0 24px 80px rgba(20,10,4,.4);border:1px solid var(--sand);
+  animation:modalIn .26s var(--ease) both;padding:1.8rem 1.6rem}
+.del-box h3{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--espresso);margin-bottom:.5rem}
+.del-box p{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--text-md);line-height:1.5;margin-bottom:1.3rem}
+.del-box-actions{display:flex;gap:.65rem}
+.del-confirm{flex:1;padding:.65rem;background:var(--red);color:#fff;border:none;border-radius:5px;
+  font-family:'Instrument Sans',sans-serif;font-size:.82rem;letter-spacing:.06em;transition:background .16s}
+.del-confirm:hover{background:#a93226}
+.del-cancel{flex:1;padding:.65rem;background:transparent;color:var(--chestnut);border:1.5px solid var(--walnut);
+  border-radius:5px;font-family:'Instrument Sans',sans-serif;font-size:.82rem;transition:all .16s}
+.del-cancel:hover{background:var(--parchment)}
+
+/* ────────────────────────────────────────────
+   PROFILE — manage listing cards
+──────────────────────────────────────────── */
+.manage-card{position:relative}
+.manage-card .card-del{position:absolute;top:.45rem;left:.45rem;z-index:5;
+  width:28px;height:28px;border-radius:50%;background:rgba(192,57,43,.88);border:none;
+  color:#fff;font-size:.75rem;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:transform .15s,background .15s;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.manage-card .card-del:hover{transform:scale(1.12);background:var(--red)}
+.manage-empty{font-family:'Cormorant Garamond',serif;font-size:.88rem;color:var(--text-lt);
+  font-style:italic;grid-column:1/-1;padding:.5rem 0}
+
+/* ────────────────────────────────────────────
+   SWIPE — photo real images
+──────────────────────────────────────────── */
+.ph-real-img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ────────────────────────────────────────────
+   SWIPE PRE-FILTER SCREEN
+──────────────────────────────────────────── */
+#swipe-prefilt{padding:2rem 1.5rem 1.5rem;max-width:560px;margin:0 auto}
+#swipe-prefilt h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--espresso);margin-bottom:.3rem}
+#swipe-prefilt .sp-sub{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--text-lt);margin-bottom:1.6rem}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.4rem}
+@media(max-width:400px){.sp-grid{grid-template-columns:1fr}}
+.sp-card{background:var(--parchment);border:2px solid var(--sand);border-radius:8px;
+  padding:1rem;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s,opacity .18s;text-align:center;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;
+  opacity:.45}
+.sp-card:hover{border-color:var(--walnut);background:var(--cream);opacity:.7}
+.sp-card.sel{border-color:var(--chestnut);background:var(--chestnut);box-shadow:0 4px 16px rgba(107,76,42,.35);opacity:1}
+.sp-card.sel .sp-card-lbl{color:var(--cream)}
+.sp-card.sel .sp-card-sl{color:rgba(245,240,232,.6)}
+.sp-card-ic{font-size:2rem;margin-bottom:.4rem}
+.sp-card-lbl{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:500;color:var(--espresso)}
+.sp-card-sl{font-family:'Instrument Sans',sans-serif;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-lt);margin-top:2px}
+.sp-price-row{display:flex;gap:.6rem;align-items:center;margin-bottom:1.4rem}
+.sp-price-row input{flex:1;border:1px solid var(--sand);background:var(--parchment);color:var(--text-dk);
+  border-radius:5px;padding:.48rem .65rem;font-family:'Instrument Sans',sans-serif;font-size:.8rem;outline:none;transition:border-color .16s}
+.sp-price-row input:focus{border-color:var(--walnut);background:var(--cream)}
+.sp-price-row span{color:var(--text-lt);flex-shrink:0}
+.sp-price-lbl{font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--walnut);margin-bottom:.4rem}
+.sp-actions{display:flex;gap:.65rem}
+.sp-start{flex:1;padding:.78rem;background:var(--chestnut);color:var(--cream);
+  border:none;border-radius:6px;font-family:'Instrument Sans',sans-serif;font-size:.88rem;
+  letter-spacing:.07em;transition:background .16s}
+.sp-start:hover{background:var(--espresso)}
+.sp-skip{padding:.78rem 1.2rem;border:1.5px solid var(--walnut);background:transparent;
+  color:var(--chestnut);border-radius:6px;font-size:.82rem;letter-spacing:.05em;transition:all .16s}
+.sp-skip:hover{background:var(--parchment)}
+.sp-count{font-family:'Cormorant Garamond',serif;font-size:.82rem;color:var(--text-lt);text-align:center;margin-top:.8rem;font-style:italic}
+
+/* ────────────────────────────────────────────
+   SWIPE FEED
+──────────────────────────────────────────── */
+#swipe-feed{display:none;height:calc(100vh - var(--tb-h));overflow:hidden;
+  background:var(--espresso);position:relative}
+#swipe-feed.on{display:block}
+#sw-wrap{width:100%;height:100%;position:relative;overflow:hidden;touch-action:none;user-select:none}
+.sw-card{position:absolute;inset:0;display:flex;transition:transform .42s var(--ease);will-change:transform}
+.sw-card.exit-up{transform:translateY(-100%)}
+.sw-card.exit-dn{transform:translateY(100%)}
+.sw-card.from-bot{transform:translateY(100%)}
+.sw-card.from-top{transform:translateY(-100%)}
+.h-strip{display:flex;width:100%;height:100%;transition:transform .34s var(--ease);touch-action:pan-y}
+.h-panel{flex:0 0 100%;width:100%;height:100%;position:relative;overflow:hidden}
+.ph-panel{display:flex;align-items:center;justify-content:center;font-size:6.5rem}
+.ph-bg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,15,5,.08) 0%,rgba(30,15,5,.75) 100%)}
+.ph-emoji{position:relative;z-index:2;filter:drop-shadow(0 4px 24px rgba(0,0,0,.3))}
+.ph-info{position:absolute;bottom:0;left:0;right:0;padding:1.8rem 1.4rem 5.2rem;
+  background:linear-gradient(to top,rgba(20,10,4,.9),transparent);z-index:3}
+.ph-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:.3rem}
+.ph-sub{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:rgba(255,255,255,.65);letter-spacing:.05em;margin-bottom:.6rem}
+.ph-price{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold-l)}
+.det-panel{background:var(--cream);overflow-y:auto;padding:1.6rem 1.35rem 5.5rem}
+.det-badge{display:inline-block;background:var(--walnut);color:var(--cream);padding:.2rem .6rem;
+  border-radius:3px;font-size:.63rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.5rem}
+.det-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:var(--espresso);margin-bottom:.22rem}
+.det-price{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:var(--rust);margin-bottom:.38rem}
+.det-tags{display:flex;gap:.32rem;flex-wrap:wrap;margin-bottom:1rem}
+.det-tag{background:var(--parchment);border:1px solid var(--sand);border-radius:3px;padding:.16rem .46rem;font-size:.64rem;color:var(--text-md)}
+.det-sec{font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--walnut);margin-bottom:.42rem}
+.det-specs{display:grid;grid-template-columns:1fr 1fr;gap:.42rem;margin-bottom:1rem}
+.det-spec{background:var(--parchment);border:1px solid var(--sand);border-radius:4px;padding:.48rem .62rem}
+.det-spec-k{font-size:.6rem;color:var(--text-lt);margin-bottom:.1rem}
+.det-spec-v{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--espresso);font-weight:500}
+.det-desc{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:var(--text-md);line-height:1.65;margin-bottom:1rem}
+.det-cta{display:flex;gap:.55rem;flex-wrap:wrap}
+.det-cta-btn{flex:1;min-width:100px;padding:.62rem;border-radius:5px;font-size:.76rem;
+  letter-spacing:.05em;text-align:center;transition:all .16s;border:1.5px solid var(--walnut);cursor:pointer;font-family:'Instrument Sans',sans-serif}
+.det-cta-btn.pri{background:var(--chestnut);color:var(--cream);border-color:var(--chestnut)}
+.det-cta-btn.pri:hover{background:var(--espresso)}
+.det-cta-btn.sec{background:transparent;color:var(--chestnut)}
+.det-cta-btn.sec:hover{background:var(--parchment)}
+/* slide hint */
+.slide-hint{position:absolute;right:.85rem;top:50%;transform:translateY(-50%);z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:.22rem;pointer-events:none;
+  animation:hp 2.2s ease-in-out infinite}
+@keyframes hp{0%,100%{opacity:.4;transform:translateY(-50%) translateX(0)}50%{opacity:.85;transform:translateY(-50%) translateX(-4px)}}
+.slide-hint span:first-child{color:rgba(255,255,255,.5);font-size:1.25rem}
+.slide-hint span:last-child{font-size:.53rem;color:rgba(255,255,255,.38);letter-spacing:.13em;text-transform:uppercase;writing-mode:vertical-rl}
+/* dots horizontal */
+#sw-hdots{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;gap:.38rem;z-index:20}
+.hdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .22s,transform .22s;cursor:pointer}
+.hdot.on{background:var(--gold-l);transform:scale(1.42)}
+/* dots vertical */
+#sw-vdots{position:absolute;right:1rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.36rem;z-index:20}
+.vdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .22s}
+.vdot.on{background:var(--gold-l);transform:scale(1.45)}
+/* action btns */
+#sw-acts{position:absolute;bottom:1.35rem;right:1rem;display:flex;flex-direction:column;gap:.52rem;z-index:20}
+.sw-act{width:46px;height:46px;border-radius:50%;border:none;display:flex;align-items:center;
+  justify-content:center;font-size:1.1rem;transition:transform .16s,background .16s;
+  box-shadow:0 2px 12px rgba(0,0,0,.28)}
+.sw-act:hover{transform:scale(1.12)}
+.sw-lk{background:rgba(245,240,232,.14);backdrop-filter:blur(8px);color:var(--gold-l)}
+.sw-lk.on{background:rgba(192,57,43,.82);color:#fff}
+.sw-sk{background:rgba(245,240,232,.1);backdrop-filter:blur(8px);color:rgba(255,255,255,.52)}
+/* end-of-deck */
+#sw-end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:1rem;z-index:30;padding:2rem;text-align:center}
+#sw-end.on{display:flex}
+#sw-end .end-ic{font-size:3.5rem}
+#sw-end h3{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-l)}
+#sw-end p{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(245,240,232,.6);max-width:280px}
+#sw-end button{padding:.7rem 1.6rem;background:var(--chestnut);color:var(--cream);border:none;border-radius:6px;font-size:.84rem;letter-spacing:.07em;transition:background .16s}
+#sw-end button:hover{background:var(--espresso)}
+/* keyboard hint */
+#sw-kh{position:absolute;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:20;
+  font-size:.58rem;letter-spacing:.14em;color:rgba(255,255,255,.28);text-transform:uppercase;
+  display:flex;gap:.42rem;align-items:center;white-space:nowrap}
+.kb{border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:.08rem .3rem;font-size:.56rem;color:rgba(255,255,255,.32)}
+@media(max-width:600px){#sw-kh{display:none}}
+
+/* ────────────────────────────────────────────
+   FAVORITES VIEW
+──────────────────────────────────────────── */
+#view-favs{display:none;padding:1.4rem}
+#view-favs.act{display:block}
+.fv-head{margin-bottom:1.2rem}
+.fv-head h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--espresso)}
+.fv-head p{font-family:'Cormorant Garamond',serif;font-size:.83rem;color:var(--text-lt);margin-top:.15rem}
+#fv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:.85rem}
+.fv-empty{padding:3.5rem;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1.03rem;color:var(--text-lt);font-style:italic}
+@media(max-width:480px){#fv-grid{grid-template-columns:repeat(2,1fr);gap:.6rem}}
+
+/* ────────────────────────────────────────────
+   PROFILE VIEW
+──────────────────────────────────────────── */
+#view-profile{display:none;padding:1.5rem;max-width:700px;margin:0 auto}
+#view-profile.act{display:block}
+.prof-hero{background:linear-gradient(135deg,var(--espresso),var(--bark));border-radius:12px;
+  padding:2rem 1.8rem;display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;
+  flex-wrap:wrap}
+.prof-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--walnut),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;
+  border:3px solid rgba(201,168,76,.3);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.prof-info h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold-l);font-weight:700}
+.prof-info p{font-family:'Cormorant Garamond',serif;font-size:.88rem;color:rgba(245,240,232,.55);margin-top:.18rem;letter-spacing:.04em}
+.prof-info .prof-since{font-family:'Instrument Sans',sans-serif;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(201,168,76,.5);margin-top:.45rem}
+.prof-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.5rem}
+.prof-stat{background:var(--parchment);border:1px solid var(--sand);border-radius:8px;padding:.9rem 1rem;text-align:center}
+.prof-stat-n{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--chestnut)}
+.prof-stat-l{font-family:'Cormorant Garamond',serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-lt);margin-top:.15rem}
+.prof-section{margin-bottom:1.5rem}
+.prof-section-title{font-family:'Cormorant Garamond',serif;font-size:.65rem;letter-spacing:.24em;text-transform:uppercase;color:var(--walnut);margin-bottom:.75rem;display:flex;align-items:center;gap:.6rem}
+.prof-section-title::after{content:'';flex:1;height:1px;background:var(--sand)}
+.prof-listings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem}
+@media(max-width:480px){.prof-stats{grid-template-columns:1fr 1fr}
+  .prof-listings-grid{grid-template-columns:repeat(2,1fr)}}
+/* profile form */
+.prof-form{background:var(--parchment);border:1px solid var(--sand);border-radius:8px;padding:1.2rem 1.3rem}
+.pf-row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.7rem}
+@media(max-width:460px){.pf-row{grid-template-columns:1fr}}
+.pf-field{display:flex;flex-direction:column;gap:.25rem}
+.pf-field.full{grid-column:1/-1}
+.pf-label{font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--walnut)}
+.pf-field input,.pf-field select,.pf-field textarea{
+  border:1px solid var(--sand);background:var(--cream);color:var(--text-dk);
+  border-radius:5px;padding:.48rem .65rem;font-family:'Instrument Sans',sans-serif;
+  font-size:.8rem;outline:none;transition:border-color .16s}
+.pf-field input:focus,.pf-field select:focus{border-color:var(--walnut)}
+.pf-save{margin-top:.8rem;padding:.62rem 1.5rem;background:var(--chestnut);color:var(--cream);
+  border:none;border-radius:5px;font-family:'Instrument Sans',sans-serif;font-size:.8rem;letter-spacing:.07em;transition:background .16s}
+.pf-save:hover{background:var(--espresso)}
+.pf-saved{display:none;font-family:'Cormorant Garamond',serif;font-size:.82rem;color:var(--moss);margin-left:.8rem;font-style:italic}
+
+/* NE LAZIM */
+#view-need{display:none;padding:4rem 1.5rem;text-align:center}
+#view-need.act{display:block}
+#view-need .ni{font-size:3.5rem;margin-bottom:.9rem}
+#view-need h2{font-family:'Playfair Display',serif;font-size:1.65rem;color:var(--espresso);margin-bottom:.45rem}
+#view-need p{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--text-lt);max-width:340px;margin:0 auto}
+
+/* ────────────────────────────────────────────
+   LISTING DETAIL MODAL
+──────────────────────────────────────────── */
+#detail-modal{position:fixed;inset:0;z-index:850;display:none;align-items:flex-start;
+  justify-content:center;padding:0;overflow:hidden}
+#detail-modal.on{display:flex}
+.dm-box{background:var(--cream);width:100%;max-width:680px;height:100vh;
+  max-height:100vh;overflow-y:auto;position:relative;
+  box-shadow:0 0 80px rgba(20,10,4,.45);
+  animation:dmIn .3s var(--ease) both;display:flex;flex-direction:column}
+@media(min-width:681px){
+  .dm-box{margin:auto;height:calc(100vh - 3rem);max-height:860px;border-radius:12px}
+}
+@keyframes dmIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+/* close btn */
+.dm-close{position:absolute;top:.85rem;right:.85rem;z-index:10;width:36px;height:36px;
+  border-radius:50%;background:rgba(20,10,4,.5);backdrop-filter:blur(6px);
+  border:none;color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s}
+.dm-close:hover{background:rgba(20,10,4,.8)}
+/* photo carousel */
+.dm-carousel{position:relative;flex-shrink:0;background:var(--espresso);
+  aspect-ratio:4/3;overflow:hidden;touch-action:pan-y}
+@media(max-width:480px){.dm-carousel{aspect-ratio:1/1}}
+.dm-slides{display:flex;height:100%;transition:transform .34s var(--ease)}
+.dm-slide{flex:0 0 100%;height:100%;position:relative;display:flex;
+  align-items:center;justify-content:center}
+.dm-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-slide-emoji{font-size:5rem;position:relative;z-index:2;filter:drop-shadow(0 4px 24px rgba(0,0,0,.3))}
+.dm-slide-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--espresso),var(--bark))}
+/* carousel nav arrows */
+.dm-arr{position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:rgba(245,240,232,.18);backdrop-filter:blur(6px);
+  color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s;flex-shrink:0}
+.dm-arr:hover{background:rgba(245,240,232,.35)}
+.dm-arr.prev{left:.7rem}
+.dm-arr.next{right:.7rem}
+.dm-arr:disabled{opacity:.25;cursor:default}
+/* carousel dots */
+.dm-cdots{position:absolute;bottom:.7rem;left:50%;transform:translateX(-50%);
+  display:flex;gap:.38rem;z-index:5}
+.dm-cdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);
+  cursor:pointer;transition:background .2s,transform .2s;border:none;padding:0}
+.dm-cdot.on{background:var(--gold-l);transform:scale(1.38)}
+/* photo count badge */
+.dm-photo-badge{position:absolute;top:.75rem;left:.75rem;z-index:5;
+  background:rgba(20,10,4,.52);backdrop-filter:blur(6px);color:#fff;
+  font-family:'Instrument Sans',sans-serif;font-size:.65rem;letter-spacing:.08em;
+  padding:.22rem .55rem;border-radius:20px}
+/* body */
+.dm-body{padding:1.5rem 1.5rem 2rem;flex:1}
+.dm-head{margin-bottom:1rem}
+.dm-badge-row{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}
+.dm-badge{background:var(--walnut);color:var(--cream);padding:.2rem .6rem;
+  border-radius:3px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase}
+.dm-tag{background:var(--parchment);border:1px solid var(--sand);color:var(--text-md);
+  padding:.18rem .5rem;border-radius:3px;font-size:.62rem;letter-spacing:.06em}
+.dm-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;
+  color:var(--espresso);line-height:1.2;margin-bottom:.3rem}
+.dm-price{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;
+  color:var(--rust);margin-bottom:.5rem}
+.dm-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  font-family:'Cormorant Garamond',serif;font-size:.85rem;color:var(--text-lt)}
+.dm-meta span{display:flex;align-items:center;gap:.25rem}
+.dm-divider{height:1px;background:var(--sand);margin:1.1rem 0}
+/* specs */
+.dm-sec-lbl{font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--walnut);margin-bottom:.6rem}
+.dm-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin-bottom:1.1rem}
+.dm-spec{background:var(--parchment);border:1px solid var(--sand);border-radius:5px;padding:.55rem .7rem}
+.dm-spec-k{font-size:.6rem;color:var(--text-lt);margin-bottom:.12rem;letter-spacing:.04em}
+.dm-spec-v{font-family:'Cormorant Garamond',serif;font-size:.92rem;color:var(--espresso);font-weight:500}
+/* desc */
+.dm-desc{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--text-md);
+  line-height:1.68;margin-bottom:1.2rem}
+/* seller */
+.dm-seller{display:flex;align-items:center;gap:.85rem;background:var(--parchment);
+  border:1px solid var(--sand);border-radius:8px;padding:.9rem 1rem;margin-bottom:1.2rem}
+.dm-seller-av{width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--walnut),var(--gold));
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.dm-seller-name{font-family:'Cormorant Garamond',serif;font-size:.95rem;font-weight:500;color:var(--espresso)}
+.dm-seller-sub{font-family:'Instrument Sans',sans-serif;font-size:.6rem;color:var(--text-lt);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.dm-seller-badge{margin-left:auto;font-family:'Instrument Sans',sans-serif;font-size:.6rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--moss);
+  background:rgba(122,138,106,.12);border:1px solid rgba(122,138,106,.25);
+  border-radius:3px;padding:.18rem .45rem}
+/* cta row */
+.dm-cta{display:flex;gap:.65rem;position:sticky;bottom:0;
+  background:linear-gradient(to top,var(--cream) 80%,transparent);
+  padding:1rem 0 .25rem}
+.dm-cta-btn{flex:1;padding:.78rem;border-radius:6px;font-family:'Instrument Sans',sans-serif;
+  font-size:.82rem;letter-spacing:.06em;text-align:center;transition:all .18s;cursor:pointer;border:1.5px solid var(--walnut)}
+.dm-cta-btn.pri{background:var(--chestnut);color:var(--cream);border-color:var(--chestnut)}
+.dm-cta-btn.pri:hover{background:var(--espresso)}
+.dm-cta-btn.sec{background:transparent;color:var(--chestnut);display:flex;align-items:center;justify-content:center;gap:.35rem}
+.dm-cta-btn.sec:hover{background:var(--parchment)}
+.dm-cta-btn.sec .h{font-size:.95rem;transition:transform .16s,color .16s}
+.dm-cta-btn.sec.on{background:rgba(192,57,43,.07);border-color:rgba(192,57,43,.4);color:var(--red)}
+.dm-cta-btn.sec.on .h{color:var(--red);transform:scale(1.2)}
+/* card cursor hint */
+.card{cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="overlay"></div>
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════ -->
+<aside id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-name">elden</div>
+    <div class="sb-sub">marketplace</div>
+  </div>
+  <div class="sb-scroll">
+    <div class="sb-sec">Keşfet</div>
+    <button class="sb-link act" data-v="home"><span class="ic">⊞</span><span><span>Ana Sayfa</span><span class="sl">Home</span></span></button>
+    <button class="sb-link" data-v="listings"><span class="ic">🏷</span><span><span>İlanlar</span><span class="sl">Listings</span></span></button>
+    <button class="sb-link" data-v="swipe"><span class="ic">↔</span><span><span>Kaydır Al</span><span class="sl">Swipe &amp; Buy</span></span></button>
+    <button class="sb-link" data-v="need"><span class="ic">✦</span><span><span>Ne Lazım?</span><span class="sl">What Do You Need?</span></span></button>
+    <div class="sb-hr"></div>
+    <div class="sb-sec">Favorilerim</div>
+    <button class="sb-link" data-v="favs"><span class="ic">♥</span><span><span>Favorilerim</span><span class="sl">My Favorites</span></span></button>
+    <div class="sb-fl" id="sb-fl"><div class="sb-fe" id="sb-fe">Henüz favori yok</div></div>
+  </div>
+  <div class="sb-foot">
+    <button class="sb-link sb-ilan" onclick="openIlanModal();closeSB()"><span class="ic">✚</span><span><span>İlan Ver</span><span class="sl">Post an Ad</span></span></button>
+    <button class="sb-link" data-v="profile"><span class="ic">◉</span><span><span>Profilim</span><span class="sl">My Profile</span></span></button>
+    <div class="sb-foot-copy">© 2025 Elden</div>
+  </div>
+</aside>
+
+<!-- ═══ TOPBAR ════════════════════════════════════════ -->
+<header id="topbar">
+  <button id="menu-btn" onclick="toggleSB()" aria-label="Menü">≡</button>
+  <div class="tb-logo">elden</div>
+  <div class="tb-right">
+    <button class="tb-btn ghost" onclick="nav('profile')">Profilim</button>
+    <button class="tb-btn solid" onclick="openIlanModal()">İlan Ver</button>
+  </div>
+</header>
+
+<!-- ═══ İLAN VER MODAL ═══════════════════════════════ -->
+<div id="ilan-modal">
+  <div class="ilan-box">
+    <div class="ilan-head">
+      <h2>Yeni İlan Ver</h2>
+      <button class="ilan-close" onclick="closeIlanModal()">✕</button>
+    </div>
+    <div class="ilan-body">
+      <div class="ilan-row">
+        <div class="ilan-field"><label class="ilan-label">Başlık *</label><input id="il-title" placeholder="İlan başlığı"/></div>
+        <div class="ilan-field"><label class="ilan-label">Kategori *</label>
+          <select id="il-cat">
+            <option value="">Seçiniz</option>
+            <option value="cars">🚗 Arabalar</option>
+            <option value="realty">🏠 Emlak</option>
+            <option value="misc">📦 Diğerleri</option>
+          </select>
+        </div>
+      </div>
+      <div class="ilan-row">
+        <div class="ilan-field"><label class="ilan-label">Fiyat (₺) *</label><input id="il-price" type="number" placeholder="0"/></div>
+        <div class="ilan-field"><label class="ilan-label">Şehir *</label>
+          <select id="il-city">
+            <option value="">Seçiniz</option>
+            <option>İstanbul</option><option>Ankara</option><option>İzmir</option>
+            <option>Antalya</option><option>Bursa</option><option>Diğer</option>
+          </select>
+        </div>
+      </div>
+      <div class="ilan-row">
+        <div class="ilan-field"><label class="ilan-label">Durum</label>
+          <select id="il-cond"><option value="used">İkinci El</option><option value="new">Sıfır / Yeni</option></select>
+        </div>
+        <div class="ilan-field"><label class="ilan-label">Alt Başlık</label><input id="il-sub" placeholder="Marka, model, boyut…"/></div>
+      </div>
+      <div class="ilan-field full"><label class="ilan-label">Açıklama</label><textarea id="il-desc" placeholder="İlanınızı detaylı anlatın…"></textarea></div>
+
+      <!-- PHOTO UPLOAD -->
+      <div class="ilan-field full">
+        <label class="ilan-label">Fotoğraflar <span style="color:var(--text-lt);font-size:.7em;text-transform:none;letter-spacing:0">(maks. 8 fotoğraf)</span></label>
+        <div class="photo-zone" id="photo-zone"
+          ondragover="photoDragOver(event)" ondragleave="photoDragLeave(event)" ondrop="photoDrop(event)">
+          <input type="file" id="photo-input" accept="image/*" multiple onchange="photoFilesChosen(event)"/>
+          <span class="photo-zone-ic">📷</span>
+          <div class="photo-zone-txt">Fotoğraf yüklemek için tıklayın<br><span style="font-size:.78rem;color:var(--text-lt)">veya sürükleyip bırakın</span></div>
+          <div class="photo-zone-sub">JPG · PNG · WEBP</div>
+        </div>
+        <div class="photo-previews" id="photo-previews"></div>
+        <div class="photo-count" id="photo-count"></div>
+      </div>
+
+      <button class="ilan-submit" onclick="submitListing()">İlanı Yayınla</button>
+      <p class="ilan-note" id="il-note"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DELETE CONFIRM MODAL ════════════════════════ -->
+<div id="del-modal">
+  <div class="del-box">
+    <h3>İlanı Sil</h3>
+    <p id="del-msg">Bu ilanı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+    <div class="del-box-actions">
+      <button class="del-confirm" onclick="confirmDelete()">Evet, Sil</button>
+      <button class="del-cancel" onclick="closeDelModal()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══════════════════════════════════════════ -->
+<div id="app">
+
+<!-- HOME -->
+<section id="view-home" class="view act">
+  <div class="hcol">
+    <div class="hcol-head"><div><div class="hcol-lbl">Kategori 01</div><div class="hcol-ttl">Arabalar</div></div>
+      <div class="hcol-meta"><span class="sort-pill"><span class="dot"></span>En Favorili</span><span class="hcol-cnt" id="h-cnt-cars">0 ilan</span></div></div>
+    <div class="hcol-feed" id="hf-cars"></div>
+  </div>
+  <div class="hcol">
+    <div class="hcol-head"><div><div class="hcol-lbl">Kategori 02</div><div class="hcol-ttl">Emlak</div></div>
+      <div class="hcol-meta"><span class="sort-pill"><span class="dot"></span>En Favorili</span><span class="hcol-cnt" id="h-cnt-re">0 ilan</span></div></div>
+    <div class="hcol-feed" id="hf-re"></div>
+  </div>
+  <div class="hcol">
+    <div class="hcol-head"><div><div class="hcol-lbl">Kategori 03</div><div class="hcol-ttl">Diğerleri</div></div>
+      <div class="hcol-meta"><span class="sort-pill"><span class="dot"></span>En Favorili</span><span class="hcol-cnt" id="h-cnt-misc">0 ilan</span></div></div>
+    <div class="hcol-feed" id="hf-misc"></div>
+  </div>
+</section>
+
+<!-- LISTINGS -->
+<section id="view-listings" class="view">
+  <!-- Pre-filter screen -->
+  <div id="listings-prefilt" class="on">
+    <h2>İlanlar</h2>
+    <p class="lp-sub">Ne aradığınızı seçin, size özel ilanları listeleyelim.</p>
+
+    <div class="lp-section">
+      <span class="lp-lbl">Kategori</span>
+      <div class="lp-grid" id="lp-cats">
+        <div class="lp-card sel" data-cat="cars"><div class="lp-card-ic">🚗</div><div class="lp-card-lbl">Arabalar</div><div class="lp-card-sl">Cars</div></div>
+        <div class="lp-card sel" data-cat="realty"><div class="lp-card-ic">🏠</div><div class="lp-card-lbl">Emlak</div><div class="lp-card-sl">Real Estate</div></div>
+        <div class="lp-card sel" data-cat="misc"><div class="lp-card-ic">📦</div><div class="lp-card-lbl">Diğerleri</div><div class="lp-card-sl">Misc</div></div>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <span class="lp-lbl">Konum</span>
+      <div class="lp-chips" id="lp-cities">
+        <div class="lp-chip sel" data-city="İstanbul">İstanbul</div>
+        <div class="lp-chip sel" data-city="Ankara">Ankara</div>
+        <div class="lp-chip sel" data-city="İzmir">İzmir</div>
+        <div class="lp-chip sel" data-city="Antalya">Antalya</div>
+        <div class="lp-chip sel" data-city="Bursa">Bursa</div>
+        <div class="lp-chip sel" data-city="Diğer">Diğer</div>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <span class="lp-lbl">Durum</span>
+      <div class="lp-cond-row" id="lp-conds">
+        <div class="lp-cond sel" data-cond="new">Sıfır / Yeni</div>
+        <div class="lp-cond sel" data-cond="used">İkinci El</div>
+      </div>
+    </div>
+
+    <div class="lp-section">
+      <span class="lp-lbl">Fiyat Aralığı (₺)</span>
+      <div class="lp-price-row">
+        <input type="number" id="lp-pmin" placeholder="Min fiyat"/>
+        <span>—</span>
+        <input type="number" id="lp-pmax" placeholder="Max fiyat"/>
+      </div>
+    </div>
+
+    <div class="lp-actions">
+      <button class="lp-start" onclick="showListingsResults()">İlanları Göster &rarr;</button>
+      <button class="lp-skip" onclick="showListingsResults(true)">Tümü</button>
+    </div>
+    <p class="lp-count" id="lp-count"></p>
+  </div>
+
+  <!-- Results pane (hidden until filters applied) -->
+  <div id="listings-results">
+    <div id="fbar"><button id="fbar-btn" onclick="toggleFSB()"><span>⚙</span> Filtrele</button><span id="fbar-active"></span></div>
+    <div id="listings-inner">
+    <aside id="fsb">
+      <div class="fsb-ttl">Filtreler</div>
+      <div class="fg"><span class="fg-lbl">Kategori</span><div class="fopts">
+        <label class="fopt"><input type="checkbox" name="cat" value="cars" checked/><span class="fopt-lbl">Arabalar</span><span class="fopt-n" id="fn-cars">0</span></label>
+        <label class="fopt"><input type="checkbox" name="cat" value="realty" checked/><span class="fopt-lbl">Emlak</span><span class="fopt-n" id="fn-re">0</span></label>
+        <label class="fopt"><input type="checkbox" name="cat" value="misc" checked/><span class="fopt-lbl">Diğerleri</span><span class="fopt-n" id="fn-misc">0</span></label>
+      </div></div>
+      <div class="fg"><span class="fg-lbl">Konum</span><div class="fopts">
+        <label class="fopt"><input type="checkbox" name="city" value="İstanbul" checked/><span class="fopt-lbl">İstanbul</span></label>
+        <label class="fopt"><input type="checkbox" name="city" value="Ankara" checked/><span class="fopt-lbl">Ankara</span></label>
+        <label class="fopt"><input type="checkbox" name="city" value="İzmir" checked/><span class="fopt-lbl">İzmir</span></label>
+        <label class="fopt"><input type="checkbox" name="city" value="Antalya" checked/><span class="fopt-lbl">Antalya</span></label>
+        <label class="fopt"><input type="checkbox" name="city" value="Bursa" checked/><span class="fopt-lbl">Bursa</span></label>
+        <label class="fopt"><input type="checkbox" name="city" value="Diğer" checked/><span class="fopt-lbl">Diğer</span></label>
+      </div></div>
+      <div class="fg"><span class="fg-lbl">Durum</span><div class="fopts">
+        <label class="fopt"><input type="checkbox" name="cond" value="new" checked/><span class="fopt-lbl">Sıfır / Yeni</span></label>
+        <label class="fopt"><input type="checkbox" name="cond" value="used" checked/><span class="fopt-lbl">İkinci El</span></label>
+      </div></div>
+      <div class="fg"><span class="fg-lbl">Fiyat (₺)</span><div class="price-row">
+        <input type="number" id="pmin" placeholder="Min" oninput="applyFilters()"/>
+        <span>—</span>
+        <input type="number" id="pmax" placeholder="Max" oninput="applyFilters()"/>
+      </div></div>
+      <button class="f-reset" onclick="resetFilters()">Filtreleri Temizle</button>
+      <button class="f-reset" style="margin-top:.55rem;border-color:var(--tan);color:var(--text-lt)" onclick="backToListingsPrefilt()">← Yeniden Filtrele</button>
+    </aside>
+    <div id="lgw">
+      <div class="lh">
+        <div class="lh-l"><h2>İlanlar</h2><p id="lcount">0 ilan</p></div>
+        <div class="lh-sort">Sırala:
+          <select id="lsort" onchange="applyFilters()">
+            <option value="favs">En Favorili</option>
+            <option value="pasc">Fiyat ↑</option>
+            <option value="pdesc">Fiyat ↓</option>
+            <option value="newest">En Yeni</option>
+          </select>
+        </div>
+      </div>
+      <div id="lgrid"></div>
+    </div>
+    </div><!-- #listings-inner -->
+  </div><!-- #listings-results -->
+</section>
+
+<!-- SWIPE VIEW — wraps pre-filter + feed -->
+<section id="view-swipe" class="view">
+  <!-- Pre-filter screen -->
+  <div id="swipe-prefilt">
+    <h2>Kaydır Al</h2>
+    <p class="sp-sub">İzlemek istediğiniz ilanları filtreleyin veya tüm ilanları görün.</p>
+    <div class="sp-grid" id="sp-cats">
+      <div class="sp-card sel" data-cat="cars"><div class="sp-card-ic">🚗</div><div class="sp-card-lbl">Arabalar</div><div class="sp-card-sl">Cars</div></div>
+      <div class="sp-card sel" data-cat="realty"><div class="sp-card-ic">🏠</div><div class="sp-card-lbl">Emlak</div><div class="sp-card-sl">Real Estate</div></div>
+      <div class="sp-card sel" data-cat="misc"><div class="sp-card-ic">📦</div><div class="sp-card-lbl">Diğerleri</div><div class="sp-card-sl">Misc</div></div>
+    </div>
+    <div class="sp-price-lbl">Fiyat Aralığı (₺)</div>
+    <div class="sp-price-row">
+      <input type="number" id="sp-pmin" placeholder="Min fiyat"/>
+      <span>—</span>
+      <input type="number" id="sp-pmax" placeholder="Max fiyat"/>
+    </div>
+    <div class="sp-actions">
+      <button class="sp-start" onclick="startSwipeFeed()">Başla &rarr;</button>
+      <button class="sp-skip" onclick="startSwipeFeed(true)">Tüm İlanlar</button>
+    </div>
+    <p class="sp-count" id="sp-count"></p>
+  </div>
+  <!-- Swipe feed (hidden until started) -->
+  <div id="swipe-feed">
+    <div id="sw-wrap"></div>
+    <div id="sw-vdots"></div>
+    <div id="sw-hdots"></div>
+    <div id="sw-acts">
+      <button class="sw-act sw-lk" id="sw-lk" onclick="swLike()" title="Favorile">♥</button>
+      <button class="sw-act sw-sk" onclick="swNext(-1)" title="Önceki" id="sw-up">↑</button>
+      <button class="sw-act sw-sk" onclick="swNext(1)" title="Sonraki">↓</button>
+    </div>
+    <div id="sw-end">
+      <div class="end-ic">✦</div>
+      <h3>Hepsi bu kadar!</h3>
+      <p>Bu filtrelerle eşleşen tüm ilanları gördünüz.</p>
+      <button onclick="backToSwipePrefilt()">Tekrar Filtrele</button>
+    </div>
+    <div id="sw-kh">
+      <span class="kb">↑</span><span class="kb">↓</span> Gezin &nbsp;·&nbsp;
+      <span class="kb">→</span><span class="kb">←</span> Detay &nbsp;·&nbsp;
+      <span class="kb">L</span> Favori
+    </div>
+  </div>
+</section>
+
+<!-- FAVORITES -->
+<section id="view-favs" class="view">
+  <div class="fv-head"><h2>Favorilerim</h2><p id="fvsub">Beğendiğiniz ilanlar burada görünür</p></div>
+  <div id="fv-grid"></div>
+</section>
+
+<!-- NE LAZIM -->
+<section id="view-need" class="view">
+  <div class="ni">✦</div>
+  <h2>Ne Lazım?</h2>
+  <p>Aradığınızı söyleyin, size en uygun ilanları bulalım. Bu özellik yakında aktif olacak.</p>
+</section>
+
+<!-- PROFILE -->
+<section id="view-profile" class="view">
+  <div class="prof-hero">
+    <div class="prof-avatar" id="prof-av">👤</div>
+    <div class="prof-info">
+      <h2 id="prof-name">Kullanıcı Adı</h2>
+      <p id="prof-bio">Kısa biyografi ekleyin</p>
+      <div class="prof-since">Elden üyesi · 2025</div>
+    </div>
+  </div>
+  <div class="prof-stats">
+    <div class="prof-stat"><div class="prof-stat-n" id="ps-listings">0</div><div class="prof-stat-l">İlanlarım</div></div>
+    <div class="prof-stat"><div class="prof-stat-n" id="ps-favs">0</div><div class="prof-stat-l">Favorilerim</div></div>
+    <div class="prof-stat"><div class="prof-stat-n" id="ps-views">0</div><div class="prof-stat-l">Görüntülenme</div></div>
+  </div>
+
+  <div class="prof-section">
+    <div class="prof-section-title">Aktif İlanlarım</div>
+    <div class="prof-listings-grid" id="prof-listings-grid">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:.88rem;color:var(--text-lt);font-style:italic;grid-column:1/-1;padding:.5rem 0">
+        Henüz ilan vermediniz. "İlan Ver" butonuyla başlayın.
+      </div>
+    </div>
+  </div>
+
+  <div class="prof-section">
+    <div class="prof-section-title">Profil Bilgileri</div>
+    <div class="prof-form">
+      <div class="pf-row">
+        <div class="pf-field"><label class="pf-label">Ad Soyad</label><input id="pf-name" placeholder="Adınız Soyadınız"/></div>
+        <div class="pf-field"><label class="pf-label">Kullanıcı Adı</label><input id="pf-username" placeholder="@kullanici"/></div>
+      </div>
+      <div class="pf-row">
+        <div class="pf-field"><label class="pf-label">E-posta</label><input id="pf-email" type="email" placeholder="ornek@mail.com"/></div>
+        <div class="pf-field"><label class="pf-label">Telefon</label><input id="pf-phone" placeholder="+90 5xx xxx xx xx"/></div>
+      </div>
+      <div class="pf-row">
+        <div class="pf-field"><label class="pf-label">Şehir</label>
+          <select id="pf-city">
+            <option value="">Seçiniz</option>
+            <option>İstanbul</option><option>Ankara</option><option>İzmir</option><option>Antalya</option><option>Bursa</option><option>Diğer</option>
+          </select>
+        </div>
+        <div class="pf-field"><label class="pf-label">Üyelik Tipi</label>
+          <select id="pf-type"><option value="bireysel">Bireysel</option><option value="kurumsal">Kurumsal</option></select>
+        </div>
+      </div>
+      <div class="pf-field full"><label class="pf-label">Biyografi</label><input id="pf-bio" placeholder="Kendinizi kısaca tanıtın…"/></div>
+      <div style="display:flex;align-items:center;margin-top:.8rem;gap:.8rem;flex-wrap:wrap">
+        <button class="pf-save" onclick="saveProfile()">Kaydet</button>
+        <span class="pf-saved" id="pf-saved">✓ Kaydedildi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ LISTING DETAIL MODAL ════════════════════════ -->
+<div id="detail-modal">
+  <div class="dm-box" id="dm-box">
+    <button class="dm-close" onclick="closeDetail()" aria-label="Kapat">✕</button>
+    <!-- carousel -->
+    <div class="dm-carousel" id="dm-carousel">
+      <div class="dm-slides" id="dm-slides"></div>
+      <button class="dm-arr prev" id="dm-prev" onclick="dmSlide(-1)">‹</button>
+      <button class="dm-arr next" id="dm-next" onclick="dmSlide(1)">›</button>
+      <div class="dm-cdots" id="dm-cdots"></div>
+      <div class="dm-photo-badge" id="dm-photo-badge"></div>
+    </div>
+    <!-- body -->
+    <div class="dm-body" id="dm-body">
+      <div class="dm-head">
+        <div class="dm-badge-row" id="dm-badges"></div>
+        <div class="dm-title" id="dm-title"></div>
+        <div class="dm-price" id="dm-price"></div>
+        <div class="dm-meta" id="dm-meta"></div>
+      </div>
+      <div class="dm-divider"></div>
+      <div class="dm-sec-lbl">Özellikler</div>
+      <div class="dm-specs" id="dm-specs"></div>
+      <div class="dm-sec-lbl">Açıklama</div>
+      <p class="dm-desc" id="dm-desc"></p>
+      <div class="dm-seller" id="dm-seller">
+        <div class="dm-seller-av">👤</div>
+        <div>
+          <div class="dm-seller-name" id="dm-seller-name">Kullanıcı</div>
+          <div class="dm-seller-sub">İlan Sahibi</div>
+        </div>
+        <span class="dm-seller-badge">Güvenilir</span>
+      </div>
+      <div class="dm-cta">
+        <button class="dm-cta-btn pri" id="dm-contact">📞 İletişime Geç</button>
+        <button class="dm-cta-btn sec" id="dm-fav-btn" onclick="dmToggleFav()">
+          <span class="h">♥</span><span id="dm-fav-lbl">Favorile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+/* ═══════════════════════════════════════════════════
+   UNIFIED DATABASE
+═══════════════════════════════════════════════════ */
+// Seed data — all entries share one array (DB)
+const DB = [
+  {id:1,cat:'cars',title:'2022 BMW 3 Serisi',sub:'Sedan · 42.000 km',city:'İstanbul',price:1850000,ps:'₺1.850.000',favs:847,icon:'🚗',badge:'Sıfıra Yakın',cond:'used',owner:'seed',
+   photos:['img/bmw1.jpg','img/bmw.jpg'],
+   specs:[{k:'Model Yılı',v:'2022'},{k:'KM',v:'42.000'},{k:'Yakıt',v:'Benzin'},{k:'Vites',v:'Otomatik'},{k:'Renk',v:'Siyah'},{k:'Motor',v:'2.0i'}],
+   desc:'Kusursuz bakımlı, hasarsız, boyasız. Isıtmalı koltuklar, şerit takip, park sensörü.'},
+  {id:2,cat:'cars',title:'2020 Mercedes C200',sub:'Sedan · 61.000 km',city:'Ankara',price:1620000,ps:'₺1.620.000',favs:741,icon:'🚘',badge:'Otomatik',cond:'used',owner:'seed',
+   photos:['img/benz.jpg','img/benz1.jpg'],
+   specs:[{k:'Model Yılı',v:'2020'},{k:'KM',v:'61.000'},{k:'Yakıt',v:'Benzin'},{k:'Vites',v:'Otomatik'},{k:'Renk',v:'Beyaz'},{k:'Motor',v:'1.5T'}],
+   desc:'Kaza geçmişi yok. Sunroof, Apple CarPlay, geri görüş kamerası.'},
+  {id:3,cat:'cars',title:'2023 Toyota RAV4',sub:'SUV · 18.000 km',city:'İzmir',price:2100000,ps:'₺2.100.000',favs:693,icon:'🚙',badge:'Hibrit',cond:'new',owner:'seed',
+   photos:['img/toyota.jpg','img/toyota1.jpg'],
+   specs:[{k:'Model Yılı',v:'2023'},{k:'KM',v:'18.000'},{k:'Yakıt',v:'Hibrit'},{k:'Vites',v:'CVT'},{k:'Renk',v:'Gri'},{k:'Çekiş',v:'4x4'}],
+   desc:'Tam hibrit, 8" dokunmatik, ön çarpışma önleme dahil.'},
+  {id:4,cat:'cars',title:'2019 VW Passat',sub:'Sedan · 88.000 km',city:'Bursa',price:980000,ps:'₺980.000',favs:612,icon:'🚗',badge:null,cond:'used',owner:'seed',
+   photos:['img/passat1.jpg','img/passat.jpg'],
+   specs:[{k:'Model Yılı',v:'2019'},{k:'KM',v:'88.000'},{k:'Yakıt',v:'Dizel'},{k:'Vites',v:'Otomatik'},{k:'Renk',v:'Lacivert'},{k:'Motor',v:'2.0 TDI'}],
+   desc:'Düzenli servis bakımlı, ikinci el güvencesiyle.'},
+  {id:5,cat:'cars',title:'2021 Audi A4',sub:'Sedan · 35.000 km',city:'İstanbul',price:1450000,ps:'₺1.450.000',favs:589,icon:'🚘',badge:'S-Line',cond:'used',owner:'seed',
+   photos:['img/audi.jpg','img/audi1.jpg'],
+   specs:[{k:'Model Yılı',v:'2021'},{k:'KM',v:'35.000'},{k:'Yakıt',v:'Benzin'},{k:'Vites',v:'S-Tronic'},{k:'Renk',v:'Gri'},{k:'Motor',v:'2.0 TFSI'}],
+   desc:'S-Line, matrix LED, B&O ses, soğutmalı deri koltuklar.'},
+  {id:6,cat:'cars',title:'2018 Ford Focus',sub:'Hatchback · 95.000 km',city:'Ankara',price:560000,ps:'₺560.000',favs:504,icon:'🚗',badge:null,cond:'used',owner:'seed',
+   photos:['img/ford focus.jpg','img/ford focus1.jpg'],
+   specs:[{k:'Model Yılı',v:'2018'},{k:'KM',v:'95.000'},{k:'Yakıt',v:'Benzin'},{k:'Vites',v:'Manuel'},{k:'Renk',v:'Mavi'},{k:'Motor',v:'1.0 EcoBoost'}],
+   desc:'Muayenesi yeni, bakımlı aile aracı.'},
+  {id:7,cat:'cars',title:'2024 Hyundai Tucson',sub:'SUV · 4.200 km',city:'İzmir',price:2380000,ps:'₺2.380.000',favs:478,icon:'🚙',badge:'Yeni',cond:'new',owner:'seed',
+   photos:['img/hyundai.jpg','img/hyundai1.jpg'],
+   specs:[{k:'Model Yılı',v:'2024'},{k:'KM',v:'4.200'},{k:'Yakıt',v:'Benzin'},{k:'Vites',v:'DCT'},{k:'Renk',v:'Kırmızı'},{k:'Çekiş',v:'AWD'}],
+   desc:'Garantisi devam ediyor. Panoramik tavan, 10.25" ekran.'},
+  {id:8,cat:'cars',title:'2020 Honda Civic',sub:'Sedan · 52.000 km',city:'Antalya',price:740000,ps:'₺740.000',favs:441,icon:'🚗',badge:null,cond:'used',owner:'seed',
+   photos:['img/honda.jpg','img/honda1.jpg'],
+   specs:[{k:'Model Yılı',v:'2020'},{k:'KM',v:'52.000'},{k:'Yakıt',v:'Benzin'},{k:'Vites',v:'CVT'},{k:'Renk',v:'Beyaz'},{k:'Motor',v:'1.5 VTEC'}],
+   desc:'Hasarsız, boyasız. Honda servis geçmişi mevcut.'},
+  {id:9,cat:'realty',title:'Boğaz Manzaralı Daire',sub:'3+1 · 145 m²',city:'İstanbul',price:18500000,ps:'₺18.500.000',favs:1204,icon:'🏙',badge:'Deniz Manzarası',cond:'used',owner:'seed',
+   photos:['img/Boğaz Manzaralı Daire.jpg','img/Boğaz Manzaralı Daire1.jpg'],
+   specs:[{k:'Oda',v:'3+1'},{k:'Alan',v:'145 m²'},{k:'Kat',v:'12/14'},{k:'Isıtma',v:'Doğalgaz'},{k:'Bina Yaşı',v:'5 yıl'},{k:'Aidat',v:'₺3.500'}],
+   desc:'Boğaz manzaralı lüks daire. 24 saat güvenlik, kapalı otopark, geniş balkon.'},
+  {id:10,cat:'realty',title:'Bağımsız Villa',sub:'5+2 · 320 m²',city:'Diğer',price:42000000,ps:'₺42.000.000',favs:987,icon:'🏡',badge:'Havuzlu',cond:'new',owner:'seed',
+   photos:['img/Bağımsız Villa.jpg','img/Bağımsız Villa1.jpg'],
+   specs:[{k:'Oda',v:'5+2'},{k:'Alan',v:'320 m²'},{k:'Arsa',v:'600 m²'},{k:'Havuz',v:'Özel'},{k:'Garaj',v:'2 araç'},{k:'Bahçe',v:'Mevcut'}],
+   desc:'Çeşme\'de özel havuzlu villa. Akdeniz mimarisi, akıllı ev sistemi.'},
+  {id:11,cat:'realty',title:'Sıfır 2+1 Daire',sub:'2+1 · 88 m²',city:'İstanbul',price:7200000,ps:'₺7.200.000',favs:874,icon:'🏢',badge:'Sıfır',cond:'new',owner:'seed',
+   photos:['img/Sıfır 2+1 Daire.jpg','img/Sıfır 2+1 Daire1.jpg'],
+   specs:[{k:'Oda',v:'2+1'},{k:'Alan',v:'88 m²'},{k:'Kat',v:'5/8'},{k:'Isıtma',v:'Kombili'},{k:'Bina Yaşı',v:'Sıfır'},{k:'Aidat',v:'₺1.800'}],
+   desc:'Yeni teslim. Yerden ısıtma, ankastre mutfak, güneşli balkon.'},
+  {id:12,cat:'realty',title:'Bahçeli Müstakil Ev',sub:'4+1 · 200 m²',city:'Bursa',price:12800000,ps:'₺12.800.000',favs:756,icon:'🏠',badge:null,cond:'used',owner:'seed',
+   photos:['img/Bahçeli Müstakil Ev.jpg','img/Bahçeli Müstakil Ev1.jpg'],
+   specs:[{k:'Oda',v:'4+1'},{k:'Alan',v:'200 m²'},{k:'Arsa',v:'350 m²'},{k:'Isıtma',v:'Doğalgaz'},{k:'Bina Yaşı',v:'8 yıl'},{k:'Garaj',v:'1 araç'}],
+   desc:'Sakin mahallede bahçeli müstakil ev. Çocuklar için ideal.'},
+  {id:13,cat:'realty',title:'Rezidans Dairesi',sub:'1+1 · 62 m²',city:'İstanbul',price:5900000,ps:'₺5.900.000',favs:698,icon:'🏙',badge:'Kiralık',cond:'used',owner:'seed',
+   photos:['img/Rezidans Dairesi.jpg','img/Rezidans Dairesi1.jpg'],
+   specs:[{k:'Oda',v:'1+1'},{k:'Alan',v:'62 m²'},{k:'Kat',v:'18/24'},{k:'Havuz',v:'Ortak'},{k:'Spor',v:'Mevcut'},{k:'Konsiyerj',v:'7/24'}],
+   desc:'Levent rezidansında kiralık 1+1. Tam eşyalı, yüzme havuzu.'},
+  {id:14,cat:'realty',title:'Çiftlik Evi',sub:'3+1 · 260 m²',city:'Diğer',price:8500000,ps:'₺8.500.000',favs:623,icon:'🏡',badge:'Zeytinlik',cond:'used',owner:'seed',
+   photos:['img/Çiftlik Evi.jpg','img/Çiftlik Evi1.jpg'],
+   specs:[{k:'Oda',v:'3+1'},{k:'Alan',v:'260 m²'},{k:'Arsa',v:'4.200 m²'},{k:'Zeytinlik',v:'180 ağaç'},{k:'Su',v:'Kuyu'},{k:'Tarla',v:'İmarlı'}],
+   desc:'Urla\'da taş çiftlik evi. Zeytinlikler, meyve bahçesi, su kuyusu.'},
+  {id:15,cat:'realty',title:'Şehir Merkezi Ofis',sub:'180 m² · Kat 8',city:'İstanbul',price:15000000,ps:'₺15.000.000',favs:541,icon:'🏢',badge:'Ticari',cond:'used',owner:'seed',
+   photos:['img/Şehir Merkezi Ofis.jpg','img/Şehir Merkezi Ofis1.jpg'],
+   specs:[{k:'Alan',v:'180 m²'},{k:'Kat',v:'8/12'},{k:'Açık Plan',v:'Evet'},{k:'Toplantı',v:'2 oda'},{k:'Otopark',v:'3 araç'},{k:'Asansör',v:'Mevcut'}],
+   desc:'Şişli iş merkezinde açık plan ofis. Metro yakını, prestijli adres.'},
+  {id:16,cat:'realty',title:'Denize Sıfır Arsa',sub:'850 m²',city:'Diğer',price:22000000,ps:'₺22.000.000',favs:489,icon:'🌊',badge:'İmarlı',cond:'new',owner:'seed',
+   photos:['img/Denize Sıfır Arsa.jpg','img/Denize Sıfır Arsa1.jpg'],
+   specs:[{k:'Alan',v:'850 m²'},{k:'İmar',v:'Konut'},{k:'KAKS',v:'0.40'},{k:'Cephe',v:'Deniz'},{k:'Ada/Parsel',v:'142/8'},{k:'Tapu',v:'Temiz'}],
+   desc:'Bodrum\'da denize sıfır, tam imar izinli arsa.'},
+  {id:17,cat:'misc',title:'Vintage Rolex Datejust',sub:'Saat · 1987',city:'İstanbul',price:285000,ps:'₺285.000',favs:1563,icon:'⌚',badge:'Koleksiyon',cond:'used',owner:'seed',
+   photos:['img/rolex.jpg','img/rolex1.jpg'],
+   specs:[{k:'Marka',v:'Rolex'},{k:'Model',v:'Datejust'},{k:'Yıl',v:'1987'},{k:'Kasa',v:'36mm Çelik'},{k:'Kadran',v:'Beyaz Roman'},{k:'Kutu',v:'Mevcut'}],
+   desc:'Orijinal kadran, servis geçmişi, orijinallik sertifikası mevcut.'},
+  {id:18,cat:'misc',title:'Apple MacBook Pro M3',sub:'Laptop · 2024',city:'Ankara',price:89000,ps:'₺89.000',favs:1241,icon:'💻',badge:'Faturalı',cond:'new',owner:'seed',
+   photos:['img/macbook.jpg','img/macbook1.jpg'],
+   specs:[{k:'Çip',v:'Apple M3 Pro'},{k:'RAM',v:'18 GB'},{k:'Depolama',v:'512 GB SSD'},{k:'Ekran',v:'14.2" Retina'},{k:'Batarya',v:'%98'},{k:'Garanti',v:'Devam'}],
+   desc:'Az kullanılmış, kutusunda, faturalı. Apple Care mevcut.'},
+  {id:19,cat:'misc',title:'Canon EOS R5 Kit',sub:'Fotoğraf · 45MP',city:'İzmir',price:145000,ps:'₺145.000',favs:934,icon:'📷',badge:'Garantili',cond:'used',owner:'seed',
+   photos:['img/kamera.jpg','img/kamera1.jpg'],
+   specs:[{k:'Gövde',v:'EOS R5'},{k:'Lens',v:'24-105mm f/4L'},{k:'Deklanşör',v:'12.400'},{k:'Çözünürlük',v:'45 MP'},{k:'Video',v:'8K RAW'},{k:'Ekstra',v:'3 Batarya'}],
+   desc:'Az kullanılmış. Sensör temiz, CF Express kart dahil.'},
+  {id:20,cat:'misc',title:'Herman Miller Aeron',sub:'Sandalye · Ergonomik',city:'İstanbul',price:38000,ps:'₺38.000',favs:812,icon:'🪑',badge:null,cond:'used',owner:'seed',
+   photos:['img/herman-miller.jpg','img/herman-miller1.jpg'],
+   specs:[{k:'Beden',v:'C (Büyük)'},{k:'Renk',v:'Grafit'},{k:'Kol Yeri',v:'PostureFit SL'},{k:'Yaş',v:'1.5 yıl'},{k:'Garanti',v:'10 yıl devam'},{k:'Fatura',v:'Mevcut'}],
+   desc:'Orijinal faturalı. 10 yıl garanti devam ediyor. Mükemmel durumda.'},
+  {id:21,cat:'misc',title:'PS5 + 3 Oyun',sub:'Oyun Konsolu',city:'Ankara',price:28500,ps:'₺28.500',favs:774,icon:'🎮',badge:'Kutulu',cond:'used',owner:'seed',
+   photos:['img/ps5.jpg','img/ps5-1.jpg'],
+   specs:[{k:'Model',v:'PS5 Disc'},{k:'Depolama',v:'825 GB'},{k:'Renk',v:'Beyaz'},{k:'Kol',v:'2 DualSense'},{k:'Oyunlar',v:'3 Fiziksel'},{k:'Kutu',v:'Orijinal'}],
+   desc:'Spider-Man 2, God of War, GT7 dahil. Az kullanılmış, kutusunda.'},
+  {id:22,cat:'misc',title:'Antika Osmanlı Halısı',sub:'El Dokuması · 300x200',city:'Diğer',price:72000,ps:'₺72.000',favs:698,icon:'🪆',badge:'Antika',cond:'used',owner:'seed',
+   photos:['img/halı.jpg','img/halı1.jpg'],
+   specs:[{k:'Boyut',v:'300x200 cm'},{k:'Yaş',v:'~80 yıl'},{k:'Teknik',v:'El Dokuması'},{k:'Materyal',v:'Yün/İpek'},{k:'Menşei',v:'Orta Anadolu'},{k:'Renk',v:'Kırmızı/Mavi'}],
+   desc:'Koleksiyoner kalitesinde. Doğal boyalı, uzmanlık belgesi mevcut.'},
+  {id:23,cat:'misc',title:'Trek Madone SLR 9',sub:'Bisiklet · Carbon',city:'İstanbul',price:65000,ps:'₺65.000',favs:623,icon:'🚴',badge:null,cond:'used',owner:'seed',
+   photos:['img/trek-madone.jpg','img/trek-madone1.jpg'],
+   specs:[{k:'Çerçeve',v:'OCLV 700 Carbon'},{k:'Grup',v:'Shimano Di2'},{k:'Beden',v:'56 (L)'},{k:'Ağırlık',v:'6.8 kg'},{k:'Tekerlek',v:'Bontrager Aeolus'},{k:'KM',v:'~3.200'}],
+   desc:'Shimano Di2 elektronik vites, karbon çerçeve. Bakımlı.'},
+  {id:24,cat:'misc',title:'DJI Mavic 3 Pro',sub:'Drone · 5.1K',city:'Antalya',price:54000,ps:'₺54.000',favs:589,icon:'🚁',badge:'Az Kullanılmış',cond:'used',owner:'seed',
+   photos:['img/dron.jpg','img/dron1.jpg'],
+   specs:[{k:'Kamera',v:'Hasselblad 4/3'},{k:'Video',v:'5.1K/50fps'},{k:'Batarya',v:'3 adet'},{k:'Menzil',v:'15 km'},{k:'Süre',v:'43 dk'},{k:'Kit',v:'Fly More'}],
+   desc:'Fly More Combo dahil. Yalnızca 4 uçuş yapıldı, faturalı.'},
+];
+let nextId = 100; // user-created listings start from 100
+
+/* helper: price string */
+function fmtPrice(n){ return '₺'+Number(n).toLocaleString('tr-TR'); }
+
+/* ═══════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════ */
+const FAV = new Set();
+let curView = 'home';
+
+/* swipe state */
+let swDeck = [];    // filtered deck for current swipe session
+let swIdx  = 0;
+let slIdx  = 0;
+let swAnim = false;
+const NSLIDES = 3;
+
+/* profile state */
+const PROFILE = { name:'Kullanıcı', username:'@kullanici', email:'', phone:'', city:'', type:'bireysel', bio:'', views: Math.floor(Math.random()*400)+50 };
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR / OVERLAY
+═══════════════════════════════════════════════════ */
+function toggleSB(){
+  const sb=document.getElementById('sidebar'), ov=document.getElementById('overlay');
+  const o=sb.classList.toggle('open');
+  ov.classList.toggle('on',o);
+  document.body.style.overflow=o?'hidden':'';
+  ov.onclick=closeSB;
+}
+function closeSB(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('on');
+  document.body.style.overflow='';
+}
+/* Ensure hamburger works on mobile touch */
+(function(){
+  const btn=document.getElementById('menu-btn');
+  btn.addEventListener('touchstart',function(e){
+    e.preventDefault();
+    toggleSB();
+  },{passive:false});
+})();
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function nav(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('act'));
+  document.querySelectorAll('.sb-link').forEach(el=>el.classList.remove('act'));
+  const el=document.getElementById('view-'+v);
+  if(el) el.classList.add('act');
+  document.querySelectorAll(`.sb-link[data-v="${v}"]`).forEach(el=>el.classList.add('act'));
+  curView=v; closeSB();
+  if(v==='listings') showListingsPrefilt();
+  if(v==='favs')     renderFavs();
+  if(v==='profile')  renderProfile();
+  if(v==='swipe')    showSwipePrefilt();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.sb-link[data-v]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.v)));
+
+/* ═══════════════════════════════════════════════════
+   PHOTO UPLOAD STATE & HANDLERS
+═══════════════════════════════════════════════════ */
+let uploadedPhotos = []; // array of {dataUrl, file}
+
+function photoDragOver(e){
+  e.preventDefault();
+  document.getElementById('photo-zone').classList.add('drag');
+}
+function photoDragLeave(e){
+  document.getElementById('photo-zone').classList.remove('drag');
+}
+function photoDrop(e){
+  e.preventDefault();
+  document.getElementById('photo-zone').classList.remove('drag');
+  handlePhotoFiles([...e.dataTransfer.files]);
+}
+function photoFilesChosen(e){
+  handlePhotoFiles([...e.target.files]);
+  // reset input so same file can be re-added if removed
+  e.target.value='';
+}
+function handlePhotoFiles(files){
+  const allowed=['image/jpeg','image/png','image/webp','image/gif'];
+  const toAdd = files.filter(f=>allowed.includes(f.type));
+  const remaining = 8 - uploadedPhotos.length;
+  toAdd.slice(0, remaining).forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedPhotos.push({dataUrl: ev.target.result, file});
+      renderPhotoPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function removePhoto(idx){
+  uploadedPhotos.splice(idx, 1);
+  renderPhotoPreviews();
+}
+function renderPhotoPreviews(){
+  const container = document.getElementById('photo-previews');
+  const countEl   = document.getElementById('photo-count');
+  container.innerHTML = '';
+  uploadedPhotos.forEach((p, i)=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-thumb' + (i===0 ? ' cover' : '');
+    wrap.innerHTML = `<img src="${p.dataUrl}" alt="Fotoğraf ${i+1}"/>
+      <button class="photo-thumb-del" onclick="removePhoto(${i})" title="Kaldır">✕</button>`;
+    container.appendChild(wrap);
+  });
+  const n = uploadedPhotos.length;
+  countEl.textContent = n > 0
+    ? `${n} fotoğraf seçildi — ilk fotoğraf kapak olarak kullanılır`
+    : '';
+  // show/hide drop zone label
+  const zone = document.getElementById('photo-zone');
+  zone.style.display = n >= 8 ? 'none' : '';
+}
+
+/* ═══════════════════════════════════════════════════
+   İLAN VER MODAL
+═══════════════════════════════════════════════════ */
+function openIlanModal(){
+  document.getElementById('ilan-modal').classList.add('on');
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('overlay').onclick=closeIlanModal;
+}
+function closeIlanModal(){
+  document.getElementById('ilan-modal').classList.remove('on');
+  document.getElementById('overlay').classList.remove('on');
+}
+function resetIlanForm(){
+  ['il-title','il-price','il-sub','il-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('il-cat').value='';
+  document.getElementById('il-city').value='';
+  document.getElementById('il-note').textContent='';
+  uploadedPhotos = [];
+  renderPhotoPreviews();
+}
+function submitListing(){
+  const title=document.getElementById('il-title').value.trim();
+  const cat  =document.getElementById('il-cat').value;
+  const price=parseFloat(document.getElementById('il-price').value);
+  const city =document.getElementById('il-city').value;
+  const cond =document.getElementById('il-cond').value;
+  const sub  =document.getElementById('il-sub').value.trim();
+  const desc =document.getElementById('il-desc').value.trim();
+  const note =document.getElementById('il-note');
+
+  if(!title||!cat||!city||!price){
+    note.style.color='var(--rust)'; note.textContent='Lütfen zorunlu alanları (*) doldurun.'; return;
+  }
+  const icons={cars:'🚗',realty:'🏠',misc:'📦'};
+  // store photo dataUrls on the item
+  const photos = uploadedPhotos.map(p=>p.dataUrl);
+  const newItem={
+    id:nextId++, cat, title, sub: sub||(cat==='cars'?'Araç':cat==='realty'?'Emlak':'Ürün'),
+    city, price, ps:fmtPrice(price), favs:0, icon:icons[cat]||'📦',
+    badge:null, cond, owner:'me',
+    photos, // real uploaded images
+    specs:[{k:'Kategori',v:cat==='cars'?'Araç':cat==='realty'?'Emlak':'Ürün'},
+           {k:'Konum',v:city},{k:'Durum',v:cond==='new'?'Sıfır':'İkinci El'},{k:'Fiyat',v:fmtPrice(price)}],
+    desc: desc||'Açıklama girilmemiş.'
+  };
+  DB.push(newItem);
+
+  note.style.color='var(--moss)';
+  note.textContent='✓ İlanınız yayınlandı!';
+  renderHome();
+  updateFilterCounts();
+  updateSwipePrefiltCount();
+  setTimeout(()=>{
+    resetIlanForm();
+    closeIlanModal();
+  }, 900);
+}
+
+/* ═══════════════════════════════════════════════════
+   DELETE LISTING
+═══════════════════════════════════════════════════ */
+let pendingDeleteId = null;
+
+function promptDelete(id, title){
+  pendingDeleteId = id;
+  document.getElementById('del-msg').textContent =
+    `"${title}" ilanını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`;
+  document.getElementById('del-modal').classList.add('on');
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('overlay').onclick = closeDelModal;
+}
+function closeDelModal(){
+  document.getElementById('del-modal').classList.remove('on');
+  document.getElementById('overlay').classList.remove('on');
+  pendingDeleteId = null;
+}
+function confirmDelete(){
+  if(pendingDeleteId === null) return;
+  const idx = DB.findIndex(d=>d.id===pendingDeleteId);
+  if(idx > -1) DB.splice(idx, 1);
+  // remove from favorites set too
+  FAV.delete(pendingDeleteId);
+  closeDelModal();
+  // refresh all affected views
+  renderHome();
+  updateFilterCounts();
+  updateSwipePrefiltCount();
+  syncSBFavs();
+  if(curView==='listings')  applyFilters();
+  if(curView==='favs')      renderFavs();
+  if(curView==='profile')   renderProfile();
+  // if swipe feed is active and showing deleted item, skip it
+  if(curView==='swipe' && document.getElementById('swipe-feed').classList.contains('on')){
+    swDeck = swDeck.filter(d=>d.id!==pendingDeleteId);
+    if(swIdx >= swDeck.length) swIdx = Math.max(0, swDeck.length-1);
+    buildSwipeCard(swIdx);
+    updateVDots();
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   CARD BUILDER  (shared — supports manage mode for profile)
+═══════════════════════════════════════════════════ */
+function mkCard(item, delay=0, manage=false){
+  const d=document.createElement('article');
+  d.className='card' + (manage ? ' manage-card' : '');
+  d.onclick = () => openDetail(item.id);
+  d.style.animationDelay=delay+'s';
+  const on=FAV.has(item.id);
+  // cover image: first uploaded photo or emoji fallback
+  const thumbHTML = (item.photos && item.photos.length > 0)
+    ? `<img src="${item.photos[0]}" class="ph-real-img" alt="${item.title}" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block">`
+    : `<span>${item.icon}</span>`;
+  d.innerHTML=`
+    ${manage ? `<button class="card-del" onclick="event.stopPropagation();promptDelete(${item.id},'${item.title.replace(/'/g,"\\'")}')">🗑</button>` : ''}
+    <div class="card-thumb">
+      ${thumbHTML}
+      ${item.badge?`<span class="card-badge">${item.badge}</span>`:''}
+    </div>
+    <div class="card-body">
+      <div class="card-title">${item.title}</div>
+      <div class="card-sub">${item.city} · ${item.sub}</div>
+      <div class="card-foot">
+        <span class="card-price">${item.ps}</span>
+        <button class="hrt${on?' on':''}" data-id="${item.id}" onclick="event.stopPropagation();tFav(${item.id},this)">
+          <span class="h">♥</span> <span class="fc">${on?item.favs+1:item.favs}</span>
+        </button>
+      </div>
+    </div>`;
+  return d;
+}
+
+/* ═══════════════════════════════════════════════════
+   FAVORITES
+═══════════════════════════════════════════════════ */
+function tFav(id, btn){
+  id=parseInt(id);
+  const adding=!FAV.has(id);
+  adding ? FAV.add(id) : FAV.delete(id);
+  if(adding && btn){ btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  syncHearts(id);
+  syncSBFavs();
+  if(curView==='favs') renderFavs();
+  if(curView==='profile') updateProfileStats();
+}
+function syncHearts(id){
+  const on=FAV.has(id), item=DB.find(d=>d.id===id);
+  document.querySelectorAll(`.hrt[data-id="${id}"]`).forEach(b=>{
+    b.classList.toggle('on',on);
+    const fc=b.querySelector('.fc'); if(fc&&item) fc.textContent=on?item.favs+1:item.favs;
+  });
+  const swlk=document.getElementById('sw-lk');
+  if(swlk && swDeck[swIdx]?.id===id) swlk.classList.toggle('on',on);
+}
+function syncSBFavs(){
+  const list=document.getElementById('sb-fl');
+  const items=DB.filter(d=>FAV.has(d.id));
+  list.innerHTML='';
+  if(!items.length){ list.innerHTML='<div class="sb-fe">Henüz favori yok</div>'; return; }
+  items.forEach(item=>{
+    const div=document.createElement('div'); div.className='sb-fi';
+    div.innerHTML=`<span class="sb-fi-ic">${item.icon}</span><div><div class="sb-fi-t">${item.title}</div><div class="sb-fi-p">${item.ps}</div></div>`;
+    div.onclick=()=>nav('favs');
+    list.appendChild(div);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   HOME — render from DB
+═══════════════════════════════════════════════════ */
+function renderHome(){
+  const map={cars:'hf-cars',realty:'hf-re',misc:'hf-misc'};
+  const cnt={cars:'h-cnt-cars',realty:'h-cnt-re',misc:'h-cnt-misc'};
+  Object.entries(map).forEach(([cat,id])=>{
+    const feed=document.getElementById(id); feed.innerHTML='';
+    const items=DB.filter(d=>d.cat===cat).sort((a,b)=>b.favs-a.favs);
+    document.getElementById(cnt[cat]).textContent=items.length+' ilan';
+    items.forEach((item,i)=>feed.appendChild(mkCard(item,i*.05)));
+  });
+}
+renderHome();
+
+/* ═══════════════════════════════════════════════════
+   LISTINGS PRE-FILTER
+═══════════════════════════════════════════════════ */
+const CITIES=new Set(['İstanbul','Ankara','İzmir','Antalya','Bursa']);
+/* Category card toggles */
+document.querySelectorAll('.lp-card').forEach(card=>{
+  card.addEventListener('click',()=>{ card.classList.toggle('sel'); updateListingsPrefiltCount(); });
+});
+/* City chip toggles */
+document.querySelectorAll('.lp-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{ chip.classList.toggle('sel'); updateListingsPrefiltCount(); });
+});
+/* Condition toggles */
+document.querySelectorAll('.lp-cond').forEach(cond=>{
+  cond.addEventListener('click',()=>{ cond.classList.toggle('sel'); updateListingsPrefiltCount(); });
+});
+document.getElementById('lp-pmin').addEventListener('input', updateListingsPrefiltCount);
+document.getElementById('lp-pmax').addEventListener('input', updateListingsPrefiltCount);
+
+function getLPFilters(){
+  const cats  =[...document.querySelectorAll('.lp-card.sel')].map(c=>c.dataset.cat);
+  const cities=[...document.querySelectorAll('.lp-chip.sel')].map(c=>c.dataset.city);
+  const conds =[...document.querySelectorAll('.lp-cond.sel')].map(c=>c.dataset.cond);
+  const mn=parseFloat(document.getElementById('lp-pmin').value)||0;
+  const mx=parseFloat(document.getElementById('lp-pmax').value)||Infinity;
+  return {cats,cities,conds,mn,mx};
+}
+function filterDBWithCities(cats,cities,conds,mn,mx){
+  return DB.filter(d=>{
+    const cOk=cities.length===0||cities.some(c=>d.city===c||(c==='Diğer'&&!CITIES.has(d.city)));
+    return (cats.length===0||cats.includes(d.cat))
+      && cOk
+      && (conds.length===0||conds.includes(d.cond))
+      && d.price>=mn && d.price<=mx;
+  });
+}
+function updateListingsPrefiltCount(){
+  const {cats,cities,conds,mn,mx}=getLPFilters();
+  const n=filterDBWithCities(cats,cities,conds,mn,mx).length;
+  document.getElementById('lp-count').textContent=
+    n>0 ? n+' ilan eşleşti' : 'Seçilen kriterlerle eşleşen ilan yok';
+}
+updateListingsPrefiltCount();
+
+function showListingsPrefilt(){
+  document.getElementById('listings-prefilt').classList.add('on');
+  document.getElementById('listings-results').classList.remove('on');
+  updateListingsPrefiltCount();
+}
+function backToListingsPrefilt(){
+  document.getElementById('listings-prefilt').classList.add('on');
+  document.getElementById('listings-results').classList.remove('on');
+  // close mobile fsb if open
+  document.getElementById('fsb').classList.remove('mob');
+  document.getElementById('overlay').classList.remove('on');
+  fsbOpen=false;
+  window.scrollTo(0,0);
+}
+function showListingsResults(all=false){
+  const {cats,cities,conds,mn,mx}=getLPFilters();
+  // sync the sidebar checkboxes to match pre-filter selections
+  document.querySelectorAll('input[name="cat"]').forEach(cb=>{
+    cb.checked = all || cats.includes(cb.value);
+  });
+  document.querySelectorAll('input[name="city"]').forEach(cb=>{
+    cb.checked = all || cities.includes(cb.value);
+  });
+  document.querySelectorAll('input[name="cond"]').forEach(cb=>{
+    cb.checked = all || conds.includes(cb.value);
+  });
+  document.getElementById('pmin').value = (all||mn===0) ? '' : mn;
+  document.getElementById('pmax').value = (all||mx===Infinity) ? '' : mx;
+  document.getElementById('listings-prefilt').classList.remove('on');
+  document.getElementById('listings-results').classList.add('on');
+  applyFilters();
+  window.scrollTo(0,0);
+}
+
+/* ═══════════════════════════════════════════════════
+   LISTINGS + FILTERS
+═══════════════════════════════════════════════════ */
+function getListingsFilters(){
+  return {
+    cats:  [...document.querySelectorAll('input[name="cat"]:checked')].map(i=>i.value),
+    cities:[...document.querySelectorAll('input[name="city"]:checked')].map(i=>i.value),
+    conds: [...document.querySelectorAll('input[name="cond"]:checked')].map(i=>i.value),
+    mn:    parseFloat(document.getElementById('pmin').value)||0,
+    mx:    parseFloat(document.getElementById('pmax').value)||Infinity,
+    srt:   document.getElementById('lsort').value,
+  };
+}
+function filterDB({cats,cities,conds,mn,mx}){
+  return DB.filter(d=>{
+    const cOk=cities.some(c=>d.city===c||(c==='Diğer'&&!CITIES.has(d.city)));
+    return cats.includes(d.cat)&&cOk&&conds.includes(d.cond)&&d.price>=mn&&d.price<=mx;
+  });
+}
+function applyFilters(){
+  const f=getListingsFilters();
+  let res=filterDB(f);
+  if(f.srt==='favs')   res.sort((a,b)=>b.favs-a.favs);
+  else if(f.srt==='pasc')  res.sort((a,b)=>a.price-b.price);
+  else if(f.srt==='pdesc') res.sort((a,b)=>b.price-a.price);
+  else res.sort((a,b)=>b.id-a.id);
+  const grid=document.getElementById('lgrid'); grid.innerHTML='';
+  document.getElementById('lcount').textContent=res.length+' ilan bulundu';
+  if(!res.length){ grid.innerHTML='<div class="no-res">Seçilen filtrelerle ilan bulunamadı.</div>'; return; }
+  res.forEach((item,i)=>grid.appendChild(mkCard(item,i*.04)));
+  updateFilterCounts();
+}
+function updateFilterCounts(){
+  document.getElementById('fn-cars').textContent=DB.filter(d=>d.cat==='cars').length;
+  document.getElementById('fn-re').textContent=DB.filter(d=>d.cat==='realty').length;
+  document.getElementById('fn-misc').textContent=DB.filter(d=>d.cat==='misc').length;
+  const allCbs=[...document.querySelectorAll('#fsb input[type="checkbox"]')];
+  const total=allCbs.length;
+  const active=allCbs.filter(cb=>cb.checked).length;
+  const diff=total-active;
+  const fbarActive=document.getElementById('fbar-active');
+  if(fbarActive) fbarActive.textContent=diff>0?diff+' filtre aktif':'';
+}
+function resetFilters(){
+  document.querySelectorAll('#fsb input[type="checkbox"]').forEach(cb=>cb.checked=true);
+  document.getElementById('pmin').value='';
+  document.getElementById('pmax').value='';
+  applyFilters();
+}
+document.querySelectorAll('#fsb input[type="checkbox"]').forEach(cb=>cb.addEventListener('change',applyFilters));
+let fsbOpen=false;
+function toggleFSB(){
+  const fs=document.getElementById('fsb'),ov=document.getElementById('overlay');
+  fsbOpen=!fsbOpen; fs.classList.toggle('mob',fsbOpen); ov.classList.toggle('on',fsbOpen);
+  ov.onclick=()=>{ fs.classList.remove('mob'); ov.classList.remove('on'); fsbOpen=false; };
+}
+
+/* ═══════════════════════════════════════════════════
+   SWIPE PRE-FILTER
+═══════════════════════════════════════════════════ */
+// Category toggle cards
+document.querySelectorAll('.sp-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    card.classList.toggle('sel');
+    updateSwipePrefiltCount();
+  });
+});
+function getSwipeFilters(){
+  const cats=[...document.querySelectorAll('.sp-card.sel')].map(c=>c.dataset.cat);
+  const mn=parseFloat(document.getElementById('sp-pmin').value)||0;
+  const mx=parseFloat(document.getElementById('sp-pmax').value)||Infinity;
+  return {cats,mn,mx};
+}
+function updateSwipePrefiltCount(){
+  const {cats,mn,mx}=getSwipeFilters();
+  const n=DB.filter(d=>cats.includes(d.cat)&&d.price>=mn&&d.price<=mx).length;
+  document.getElementById('sp-count').textContent=n>0?n+' ilan eşleşti':'Filtrelerle eşleşen ilan yok';
+}
+updateSwipePrefiltCount();
+document.getElementById('sp-pmin').addEventListener('input',updateSwipePrefiltCount);
+document.getElementById('sp-pmax').addEventListener('input',updateSwipePrefiltCount);
+
+function showSwipePrefilt(){
+  document.getElementById('swipe-prefilt').style.display='block';
+  document.getElementById('swipe-feed').classList.remove('on');
+  updateSwipePrefiltCount();
+}
+function backToSwipePrefilt(){
+  document.getElementById('swipe-prefilt').style.display='block';
+  document.getElementById('swipe-feed').classList.remove('on');
+  document.getElementById('sw-end').classList.remove('on');
+}
+function startSwipeFeed(all=false){
+  let deck;
+  if(all){
+    deck=[...DB].sort((a,b)=>b.favs-a.favs);
+  } else {
+    const {cats,mn,mx}=getSwipeFilters();
+    deck=DB.filter(d=>cats.includes(d.cat)&&d.price>=mn&&d.price<=mx).sort((a,b)=>b.favs-a.favs);
+  }
+  if(!deck.length){ alert('Bu filtrelerle eşleşen ilan yok.'); return; }
+  swDeck=deck; swIdx=0; slIdx=0;
+  document.getElementById('swipe-prefilt').style.display='none';
+  document.getElementById('swipe-feed').classList.add('on');
+  document.getElementById('sw-end').classList.remove('on');
+  buildSwipeCard(swIdx);
+  updateVDots();
+}
+
+/* ═══════════════════════════════════════════════════
+   SWIPE FEED
+═══════════════════════════════════════════════════ */
+function buildSwipeCard(idx){
+  const wrap=document.getElementById('sw-wrap'); wrap.innerHTML='';
+  if(idx>=swDeck.length){ showEndOfDeck(); return; }
+  const item=swDeck[idx];
+
+  // determine how many photo panels (real photos or 2 emoji panels)
+  const photoCount = (item.photos && item.photos.length) ? Math.min(item.photos.length, 5) : 2;
+  const totalSlides = photoCount + 1; // photos + detail
+
+  const card=document.createElement('div'); card.className='sw-card'; card.id='sw-active';
+  card._totalSlides = totalSlides; // store for goSlide clamping
+  const strip=document.createElement('div'); strip.className='h-strip'; strip.id='h-strip';
+
+  const bgs=['linear-gradient(145deg,#3d2b1a,#6b4c2a)','linear-gradient(145deg,#4a3728,#8b6f47)',
+             'linear-gradient(145deg,#5a3a20,#7a5c35)','linear-gradient(145deg,#2e2010,#503818)',
+             'linear-gradient(145deg,#3c2a18,#6e5030)'];
+  for(let i=0;i<photoCount;i++) strip.appendChild(mkPhPanel(item, bgs[i%bgs.length], i));
+  strip.appendChild(mkDetPanel(item));
+
+  card.appendChild(strip);
+  const hint=document.createElement('div'); hint.className='slide-hint'; hint.id='slide-hint';
+  hint.innerHTML='<span>›</span><span>Detay</span>';
+  card.appendChild(hint);
+  wrap.appendChild(card);
+
+  slIdx=0;
+  applyStrip(totalSlides);
+  renderHDots(totalSlides);
+  updateSwLikeBtnState();
+  wrap.addEventListener('touchstart',vtStart,{passive:true});
+  wrap.addEventListener('touchend',vtEnd,{passive:true});
+  strip.addEventListener('touchstart',htStart,{passive:true});
+  strip.addEventListener('touchend',htEnd,{passive:true});
+}
+function mkPhPanel(item, bg, photoIdx){
+  const p=document.createElement('div'); p.className='h-panel ph-panel'; p.style.background=bg;
+  // use real uploaded photo if available
+  const hasPhoto = item.photos && item.photos.length > photoIdx;
+  if(hasPhoto){
+    p.innerHTML=`<img src="${item.photos[photoIdx]}" class="ph-real-img" alt="${item.title}"/>
+      <div class="ph-bg"></div>
+      <div class="ph-info">
+        <div class="ph-title">${item.title}</div>
+        <div class="ph-sub">${item.city} · ${item.sub}</div>
+        <div class="ph-price">${item.ps}</div>
+      </div>`;
+  } else {
+    p.innerHTML=`<div class="ph-bg"></div><span class="ph-emoji">${item.icon}</span>
+      <div class="ph-info">
+        <div class="ph-title">${item.title}</div>
+        <div class="ph-sub">${item.city} · ${item.sub}</div>
+        <div class="ph-price">${item.ps}</div>
+      </div>`;
+  }
+  return p;
+}
+function mkDetPanel(item){
+  const p=document.createElement('div'); p.className='h-panel det-panel';
+  const on=FAV.has(item.id);
+  const sp=item.specs.map(s=>`<div class="det-spec"><div class="det-spec-k">${s.k}</div><div class="det-spec-v">${s.v}</div></div>`).join('');
+  const tg=[item.city,item.cat==='cars'?'Araç':item.cat==='realty'?'Emlak':'Ürün',item.cond==='new'?'Sıfır':'İkinci El'].map(t=>`<span class="det-tag">${t}</span>`).join('');
+  p.innerHTML=`${item.badge?`<div class="det-badge">${item.badge}</div>`:''}
+    <div class="det-title">${item.title}</div>
+    <div class="det-price">${item.ps}</div>
+    <div class="det-tags">${tg}</div>
+    <div class="det-sec">Özellikler</div>
+    <div class="det-specs">${sp}</div>
+    <div class="det-sec" style="margin-top:.9rem">Açıklama</div>
+    <p class="det-desc">${item.desc}</p>
+    <div class="det-cta">
+      <button class="det-cta-btn pri">İletişime Geç</button>
+      <button class="det-cta-btn sec hrt${on?' on':''}" data-id="${item.id}" onclick="tFav(${item.id},this)">
+        <span class="h">♥</span> ${on?'Favoride':'Favorile'}
+      </button>
+    </div>`;
+  return p;
+}
+function showEndOfDeck(){
+  document.getElementById('sw-wrap').innerHTML='';
+  document.getElementById('sw-hdots').innerHTML='';
+  document.getElementById('sw-vdots').innerHTML='';
+  document.getElementById('sw-end').classList.add('on');
+}
+function getActiveSlideCount(){
+  const card=document.getElementById('sw-active');
+  return card ? (card._totalSlides || NSLIDES) : NSLIDES;
+}
+function applyStrip(n){
+  const total = n || getActiveSlideCount();
+  const s=document.getElementById('h-strip'); if(s) s.style.transform=`translateX(-${slIdx*100}%)`;
+  const h=document.getElementById('slide-hint'); if(h) h.style.display=slIdx<total-1?'flex':'none';
+}
+function renderHDots(n){
+  const total = n || getActiveSlideCount();
+  const el=document.getElementById('sw-hdots'); if(!el) return;
+  el.innerHTML='';
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div'); d.className='hdot'+(i===slIdx?' on':'');
+    d.onclick=()=>goSlide(i); el.appendChild(d);
+  }
+}
+function updateVDots(){
+  const el=document.getElementById('sw-vdots'); if(!el) return;
+  el.innerHTML='';
+  const total=Math.min(swDeck.length,12);
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div'); d.className='vdot'+(i===swIdx?' on':'');
+    el.appendChild(d);
+  }
+}
+function updateSwLikeBtnState(){
+  const btn=document.getElementById('sw-lk');
+  if(btn&&swDeck[swIdx]) btn.classList.toggle('on',FAV.has(swDeck[swIdx].id));
+  // sync up button disabled state
+  const upBtn=document.getElementById('sw-up');
+  if(upBtn) upBtn.style.opacity = swIdx===0 ? '0.3' : '1';
+}
+function goSlide(i){ const t=getActiveSlideCount(); slIdx=Math.max(0,Math.min(i,t-1)); applyStrip(); renderHDots(); }
+function swLike(){
+  const item=swDeck[swIdx]; if(!item) return;
+  tFav(item.id,document.getElementById('sw-lk'));
+}
+function swNext(dir){
+  if(swAnim) return;
+  const nxt=swIdx+dir;
+  if(nxt<0) return;
+  if(nxt>=swDeck.length){ showEndOfDeck(); return; }
+  swAnim=true;
+  const card=document.getElementById('sw-active');
+  if(card) card.classList.add(dir>0?'exit-up':'exit-dn');
+  setTimeout(()=>{
+    swIdx=nxt; slIdx=0; buildSwipeCard(swIdx);
+    const nc=document.getElementById('sw-active');
+    if(nc){
+      const cls=dir>0?'from-bot':'from-top'; nc.classList.add(cls);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>nc.classList.remove(cls)));
+    }
+    updateVDots(); swAnim=false;
+  },380);
+}
+// touch
+let vtY0=0,vtX0=0;
+function vtStart(e){vtY0=e.touches[0].clientY;vtX0=e.touches[0].clientX;}
+function vtEnd(e){
+  const dy=vtY0-e.changedTouches[0].clientY,dx=Math.abs(vtX0-e.changedTouches[0].clientX);
+  if(Math.abs(dy)>55&&Math.abs(dy)>dx) swNext(dy>0?1:-1);
+}
+let htX0=0,htY0=0;
+function htStart(e){htX0=e.touches[0].clientX;htY0=e.touches[0].clientY;}
+function htEnd(e){
+  const dx=htX0-e.changedTouches[0].clientX,dy=Math.abs(htY0-e.changedTouches[0].clientY);
+  if(Math.abs(dx)>40&&Math.abs(dx)>dy) goSlide(slIdx+(dx>0?1:-1));
+}
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(curView==='swipe'&&document.getElementById('swipe-feed').classList.contains('on')){
+    if(e.key==='ArrowDown') swNext(1);
+    else if(e.key==='ArrowUp') swNext(-1);
+    else if(e.key==='ArrowRight') goSlide(slIdx+1);
+    else if(e.key==='ArrowLeft') goSlide(slIdx-1);
+    else if(e.key.toLowerCase()==='l') swLike();
+  }
+  if(e.key==='Escape') closeSB();
+});
+
+/* ═══════════════════════════════════════════════════
+   FAVORITES VIEW
+═══════════════════════════════════════════════════ */
+function renderFavs(){
+  const grid=document.getElementById('fv-grid'); grid.innerHTML='';
+  const items=DB.filter(d=>FAV.has(d.id));
+  document.getElementById('fvsub').textContent=items.length?items.length+' favori ilan':'Beğendiğiniz ilanlar burada görünür';
+  if(!items.length){ grid.innerHTML='<div class="fv-empty">Henüz favori eklenmemiş ♡</div>'; return; }
+  items.forEach((item,i)=>grid.appendChild(mkCard(item,i*.05)));
+}
+
+/* ═══════════════════════════════════════════════════
+   PROFILE
+═══════════════════════════════════════════════════ */
+function renderProfile(){
+  // stats
+  const myListings=DB.filter(d=>d.owner==='me');
+  document.getElementById('ps-listings').textContent=myListings.length;
+  document.getElementById('ps-favs').textContent=FAV.size;
+  document.getElementById('ps-views').textContent=PROFILE.views;
+  // hero
+  document.getElementById('prof-name').textContent=PROFILE.name||'Kullanıcı';
+  document.getElementById('prof-bio').textContent=PROFILE.bio||'Kısa biyografi ekleyin';
+  // prefill form
+  document.getElementById('pf-name').value=PROFILE.name||'';
+  document.getElementById('pf-username').value=PROFILE.username||'';
+  document.getElementById('pf-email').value=PROFILE.email||'';
+  document.getElementById('pf-phone').value=PROFILE.phone||'';
+  document.getElementById('pf-city').value=PROFILE.city||'';
+  document.getElementById('pf-type').value=PROFILE.type||'bireysel';
+  document.getElementById('pf-bio').value=PROFILE.bio||'';
+  // my listings grid
+  const g=document.getElementById('prof-listings-grid'); g.innerHTML='';
+  if(!myListings.length){
+    g.innerHTML='<div class="manage-empty">Henüz ilan vermediniz. "İlan Ver" butonuyla başlayın.</div>';
+    return;
+  }
+  myListings.forEach((item,i)=>g.appendChild(mkCard(item,i*.05,true)));
+}
+function updateProfileStats(){
+  if(curView!=='profile') return;
+  document.getElementById('ps-favs').textContent=FAV.size;
+}
+function saveProfile(){
+  PROFILE.name    =document.getElementById('pf-name').value;
+  PROFILE.username=document.getElementById('pf-username').value;
+  PROFILE.email   =document.getElementById('pf-email').value;
+  PROFILE.phone   =document.getElementById('pf-phone').value;
+  PROFILE.city    =document.getElementById('pf-city').value;
+  PROFILE.type    =document.getElementById('pf-type').value;
+  PROFILE.bio     =document.getElementById('pf-bio').value;
+  document.getElementById('prof-name').textContent=PROFILE.name||'Kullanıcı';
+  document.getElementById('prof-bio').textContent=PROFILE.bio||'Kısa biyografi ekleyin';
+  const saved=document.getElementById('pf-saved');
+  saved.style.display='inline';
+  setTimeout(()=>saved.style.display='none',2500);
+}
+// init filter counts
+updateFilterCounts();
+
+/* ═══════════════════════════════════════════════════
+   LISTING DETAIL MODAL
+═══════════════════════════════════════════════════ */
+let dmItem = null;
+let dmSlideIdx = 0;
+let dmSlides = [];
+
+/* Touch/drag state for carousel */
+let dmTouchX0 = 0;
+
+function openDetail(id){
+  const item = DB.find(d => d.id === id);
+  if(!item) return;
+  dmItem = item;
+  dmSlideIdx = 0;
+
+  /* Build slides: real photos first, then emoji fallback if none */
+  dmSlides = [];
+  if(item.photos && item.photos.length){
+    item.photos.forEach(src => dmSlides.push({type:'img', src}));
+  } else {
+    dmSlides.push({type:'emoji', icon: item.icon});
+    dmSlides.push({type:'emoji', icon: item.icon}); // second panel with alt gradient
+  }
+
+  /* Carousel */
+  const slidesEl = document.getElementById('dm-slides');
+  slidesEl.innerHTML = '';
+  slidesEl.style.transform = 'translateX(0)';
+  const bgs = ['linear-gradient(145deg,#3d2b1a,#6b4c2a)','linear-gradient(145deg,#4a3728,#8b6f47)'];
+  dmSlides.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'dm-slide';
+    if(s.type === 'img'){
+      const imgWrap = document.createElement('div');
+      imgWrap.style.cssText = 'width:100%;height:100%;position:relative';
+      const img = document.createElement('img');
+      img.src = s.src; img.alt = item.title;
+      imgWrap.appendChild(img);
+      div.appendChild(imgWrap);
+    } else {
+      div.style.background = bgs[i % bgs.length];
+      div.innerHTML = `<span class="dm-slide-emoji">${s.icon}</span>`;
+    }
+    slidesEl.appendChild(div);
+  });
+
+  dmRenderCarousel();
+
+  /* Badges & tags */
+  const badgeRow = document.getElementById('dm-badges');
+  badgeRow.innerHTML = '';
+  if(item.badge){
+    const b = document.createElement('span');
+    b.className = 'dm-badge'; b.textContent = item.badge;
+    badgeRow.appendChild(b);
+  }
+  const tags = [
+    item.cat === 'cars' ? 'Araç' : item.cat === 'realty' ? 'Emlak' : 'Ürün',
+    item.cond === 'new' ? 'Sıfır' : 'İkinci El',
+    item.city
+  ];
+  tags.forEach(t => {
+    const sp = document.createElement('span');
+    sp.className = 'dm-tag'; sp.textContent = t;
+    badgeRow.appendChild(sp);
+  });
+
+  /* Header */
+  document.getElementById('dm-title').textContent = item.title;
+  document.getElementById('dm-price').textContent = item.ps;
+  const favCount = FAV.has(item.id) ? item.favs + 1 : item.favs;
+  document.getElementById('dm-meta').innerHTML =
+    `<span>📍 ${item.city}</span><span>· ${item.sub}</span><span>· ♥ ${favCount.toLocaleString('tr-TR')} favori</span>`;
+
+  /* Specs */
+  const specsEl = document.getElementById('dm-specs');
+  specsEl.innerHTML = '';
+  (item.specs || []).forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'dm-spec';
+    div.innerHTML = `<div class="dm-spec-k">${s.k}</div><div class="dm-spec-v">${s.v}</div>`;
+    specsEl.appendChild(div);
+  });
+
+  /* Description */
+  document.getElementById('dm-desc').textContent = item.desc || '';
+
+  /* Seller */
+  document.getElementById('dm-seller-name').textContent =
+    item.owner === 'me' ? (PROFILE.name || 'Ben') : 'Elden Satıcısı';
+
+  /* Fav button state */
+  dmSyncFavBtn();
+
+  /* Show */
+  const modal = document.getElementById('detail-modal');
+  modal.classList.add('on');
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('overlay').onclick = closeDetail;
+  document.body.style.overflow = 'hidden';
+
+  /* Touch for carousel */
+  const carousel = document.getElementById('dm-carousel');
+  carousel.addEventListener('touchstart', dmTouchStart, {passive:true});
+  carousel.addEventListener('touchend',   dmTouchEnd,   {passive:true});
+
+  /* Scroll to top */
+  const box = document.getElementById('dm-box');
+  box.scrollTop = 0;
+}
+
+function closeDetail(){
+  document.getElementById('detail-modal').classList.remove('on');
+  document.getElementById('overlay').classList.remove('on');
+  document.body.style.overflow = '';
+  dmItem = null;
+  const carousel = document.getElementById('dm-carousel');
+  carousel.removeEventListener('touchstart', dmTouchStart);
+  carousel.removeEventListener('touchend',   dmTouchEnd);
+}
+
+function dmRenderCarousel(){
+  const total = dmSlides.length;
+  /* slides transform */
+  document.getElementById('dm-slides').style.transform = `translateX(-${dmSlideIdx * 100}%)`;
+  /* dots */
+  const dotsEl = document.getElementById('dm-cdots');
+  dotsEl.innerHTML = '';
+  if(total > 1){
+    dmSlides.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.className = 'dm-cdot' + (i === dmSlideIdx ? ' on' : '');
+      b.onclick = () => { dmSlideIdx = i; dmRenderCarousel(); };
+      dotsEl.appendChild(b);
+    });
+  }
+  /* arrows */
+  document.getElementById('dm-prev').disabled = dmSlideIdx === 0;
+  document.getElementById('dm-next').disabled = dmSlideIdx === total - 1;
+  /* badge */
+  const badge = document.getElementById('dm-photo-badge');
+  if(total > 1){
+    badge.textContent = `${dmSlideIdx + 1} / ${total}`;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function dmSlide(dir){
+  const total = dmSlides.length;
+  dmSlideIdx = Math.max(0, Math.min(dmSlideIdx + dir, total - 1));
+  dmRenderCarousel();
+}
+
+function dmTouchStart(e){ dmTouchX0 = e.touches[0].clientX; }
+function dmTouchEnd(e){
+  const dx = dmTouchX0 - e.changedTouches[0].clientX;
+  if(Math.abs(dx) > 40) dmSlide(dx > 0 ? 1 : -1);
+}
+
+function dmSyncFavBtn(){
+  if(!dmItem) return;
+  const btn = document.getElementById('dm-fav-btn');
+  const on  = FAV.has(dmItem.id);
+  btn.classList.toggle('on', on);
+  document.getElementById('dm-fav-lbl').textContent = on ? 'Favoride' : 'Favorile';
+}
+
+function dmToggleFav(){
+  if(!dmItem) return;
+  tFav(dmItem.id, null); // tFav handles all sync
+  dmSyncFavBtn();
+  /* update meta fav count */
+  const favCount = FAV.has(dmItem.id) ? dmItem.favs + 1 : dmItem.favs;
+  document.getElementById('dm-meta').innerHTML =
+    `<span>📍 ${dmItem.city}</span><span>· ${dmItem.sub}</span><span>· ♥ ${favCount.toLocaleString('tr-TR')} favori</span>`;
+}
+
+/* ESC closes detail too */
+const _origKeydown = document.onkeydown;
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.getElementById('detail-modal').classList.contains('on')){
+    closeDetail(); e.stopPropagation();
+  }
+});
+
+</script>
+</body>
+</html>
