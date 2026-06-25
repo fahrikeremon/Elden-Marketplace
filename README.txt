@@ -66,12 +66,11 @@
 
 --- EKRAN GÖRÜNTÜLERİ ---
 
-
+  GİTHUB'A YÜKLENMİŞTİR
 
 --- GİTHUB ---
 
-
-
+https://github.com/fahrikeremon/Elden-Marketplace.git
 
 --- KAYNAKÇA ---
  
